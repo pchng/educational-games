@@ -968,3 +968,14 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
   #trail:not([hidden]) + .play-grid { grid-template-columns: 1fr; }
   #trail:has(#trail-prize:not([hidden])) { grid-column: 1 / -1; }
 }
+
+.compare-art { display: grid; place-items: center; background: #dfecff; font-size: clamp(2rem, 5vw, 4rem); }
+.compare-card { max-width: 44rem; }
+#compare-count { font-weight: 800; margin-bottom: .8rem; }
+.compare-equation { display: flex; align-items: center; justify-content: center; gap: clamp(.45rem, 2vw, 1.15rem); margin: 1.4rem 0; font: 800 clamp(1.2rem, 4.5vw, 2.5rem)/1.2 var(--display); }
+.compare-equation span { white-space: nowrap; }
+.compare-equation strong { border: 2px dashed #62805f; border-radius: .6rem; padding: .2em .45em; }
+.compare-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; margin-bottom: 1rem; }
+.compare-options button { padding: .5rem .15rem; border: 2px solid #a6c0ab; border-radius: .75rem; color: var(--ink); background: #eef6e8; font: inherit; font-weight: 800; cursor: pointer; }
+.compare-options b { display: block; font-size: 1.8rem; }
+#compare-feedback:not(:empty) { margin: 1rem 0; font-weight: 800; }

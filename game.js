@@ -2,7 +2,7 @@
 
 const storageKey = "wonder-patch.v1";
 const byId = (id) => document.getElementById(id);
-const screens = ["games", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
+const screens = ["games", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
 const levelButtons = [...document.querySelectorAll("[data-level]")];
 const progressDots = [...byId("round-dots").children];
 const equation = byId("equation");
@@ -186,6 +186,12 @@ function renderRoute(focusHeading) {
   activeStep = "";
   readAloud.stop();
   updateStars();
+
+  if (game === "comparison") {
+    comparison.open();
+    showScreen("comparison", focusHeading);
+    return;
+  }
 
   const journey = game === "journey";
   byId("trail").hidden = !journey;
@@ -676,11 +682,14 @@ byId("play-again").addEventListener("click", () => {
   renderRoute(true);
 });
 
-const storyMath = createStoryMath(byId, readAloud, playFeedbackSound, () => {
+function awardStar() {
   progress.stars++;
   saveProgress();
   updateStars();
-});
+}
+
+const storyMath = createStoryMath(byId, readAloud, playFeedbackSound, awardStar);
+const comparison = createComparisonGame();
 
 window.addEventListener("hashchange", () => renderRoute(true));
 updateSoundToggle();
