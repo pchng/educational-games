@@ -17,6 +17,23 @@ function makeMathStory(limit, adding) {
   return { first, second, adding, picture, story, item, name, friend };
 }
 
+function makeCounterGroup(count, item, picture) {
+  const group = document.createElement("div");
+  group.className = "counter-group";
+  for (let i = 0; i < count; i++) {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.textContent = picture;
+    tile.setAttribute("aria-label", item + " " + (i + 1));
+    tile.setAttribute("aria-pressed", "false");
+    tile.addEventListener("click", () => {
+      tile.setAttribute("aria-pressed", String(tile.getAttribute("aria-pressed") !== "true"));
+    });
+    group.append(tile);
+  }
+  return group;
+}
+
 function createStoryMath(byId, reader, sound, awardStar) {
   const form = byId("math-form");
   const { first, second, result, sign } = form.elements;
@@ -32,7 +49,7 @@ function createStoryMath(byId, reader, sound, awardStar) {
   pad.id = "math-pad";
   pad.querySelector(".erase-key").removeAttribute("id");
   byId("math-pad-slot").append(pad);
-  let stories, index, storyMode, active, solved;
+  let stories, index, game, storyMode, active, solved;
 
   function select(field) {
     active = field;
@@ -74,15 +91,16 @@ function createStoryMath(byId, reader, sound, awardStar) {
       ? "Tap a box to fill it. Choose + or −." : "Write the answer.";
     byId("math-count").textContent = (storyMode ? "Story " : "Question ") + (index + 1) + " of 3";
     progressDots(index);
-    heading.textContent = storyMode ? p.story : p.first + " + " + p.second + " = ?";
+    heading.textContent = storyMode ? p.story : p.first + (p.adding ? " + " : " − ") + p.second + " = ?";
     byId("math-picture").textContent = p.picture;
     byId("math-check").hidden = byId("math-hint").hidden = pad.hidden = form.hidden = read.hidden = false;
     next.hidden = tray.hidden = byId("math-finish").hidden = true;
     tray.replaceChildren();
     select(storyMode ? first : result);
   }
-  function start(isStory, limit = 5) {
-    storyMode = isStory;
+  function start(gameName, limit = 5) {
+    game = gameName;
+    storyMode = game === "story-math";
     index = 0;
     const signs = storyMode ? shuffle([true, false, randomInt(0, 1) === 1]) : [true, true, true];
     stories = [];
@@ -93,12 +111,12 @@ function createStoryMath(byId, reader, sound, awardStar) {
       stories.push(p);
     }
     byId("math-heading").textContent = storyMode ? "Story Math" : "Addition Adventure";
-    byId("math-columns").hidden = storyMode;
+    byId("math-columns").hidden = game !== "addition";
     question();
   }
   read.addEventListener("click", () => {
     const p = stories[index];
-    reader.toggle(read, audio, storyMode ? p.story : "What is " + p.first + " plus " + p.second + "?");
+    reader.toggle(read, audio, storyMode ? p.story : "What is " + p.first + (p.adding ? " plus " : " minus ") + p.second + "?");
   });
   readHelp.addEventListener("click", () => reader.toggle(readHelp, audio, feedback.textContent));
 
@@ -109,20 +127,7 @@ function createStoryMath(byId, reader, sound, awardStar) {
     tray.hidden = false;
     if (tray.childElementCount) return;
     for (const count of p.adding ? [p.first, p.second] : [p.first]) {
-      const group = document.createElement("div");
-      group.className = "counter-group";
-      for (let i = 0; i < count; i++) {
-        const tile = document.createElement("button");
-        tile.type = "button";
-        tile.textContent = p.picture;
-        tile.setAttribute("aria-label", p.item + " " + (i + 1));
-        tile.setAttribute("aria-pressed", "false");
-        tile.addEventListener("click", () => {
-          tile.setAttribute("aria-pressed", String(tile.getAttribute("aria-pressed") !== "true"));
-        });
-        group.append(tile);
-      }
-      tray.append(group);
+      tray.append(makeCounterGroup(count, p.item, p.picture));
     }
   });
 
@@ -170,7 +175,7 @@ function createStoryMath(byId, reader, sound, awardStar) {
   });
   for (const button of byId("math-finish").querySelectorAll("button")) {
     button.addEventListener("click", () => {
-      start(storyMode, Number(button.dataset.limit));
+      start(game, Number(button.dataset.limit || 5));
       heading.focus();
     });
   }

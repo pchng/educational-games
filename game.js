@@ -2,7 +2,7 @@
 
 const storageKey = "wonder-patch.v1";
 const byId = (id) => document.getElementById(id);
-const screens = ["games", "story-math", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
+const screens = ["games", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
 const levelButtons = [...document.querySelectorAll("[data-level]")];
 const progressDots = [...byId("round-dots").children];
 const equation = byId("equation");
@@ -31,6 +31,8 @@ const feedbackSounds = {
   retry: new Audio("./assets/try-again.wav"),
 };
 
+const subtractionKey = "subtraction/easy";
+const additionInstructions = byId("answer-instructions").textContent.trim();
 let progress = loadProgress();
 let activeLevel = null;
 let activeStep = "";
@@ -57,6 +59,11 @@ function loadProgress() {
     }
     progress.soundEnabled = saved.soundEnabled !== false;
 
+    const subtraction = saved.rounds?.[subtractionKey];
+    if (isValidRound(subtraction, { min: 0, max: 19 }, 3) &&
+        subtraction.problems.every(([a, b]) => a >= 2 && b < a && b < 10)) {
+      progress.rounds[subtractionKey] = subtraction;
+    }
     for (const [key, level] of Object.entries(levels)) {
       for (const step of ["", ...Object.keys(level.steps)]) {
         const roundKey = practiceKey(key, step);
@@ -70,12 +77,12 @@ function loadProgress() {
   return progress;
 }
 
-function isValidRound(round, level) {
+function isValidRound(round, level, length = roundLength) {
   return Array.isArray(round?.problems) &&
-    round.problems.length === roundLength &&
+    round.problems.length === length &&
     round.problems.every((pair) => Array.isArray(pair) && pair.length === 2 &&
       pair.every((number) => Number.isInteger(number) && number >= level.min && number <= level.max)) &&
-    Number.isInteger(round.index) && round.index >= 0 && round.index <= roundLength &&
+    Number.isInteger(round.index) && round.index >= 0 && round.index <= length &&
     typeof round.solved === "boolean";
 }
 
@@ -108,7 +115,17 @@ function playFeedbackSound(effect) {
 }
 
 function startRound(levelKey, step = "") {
-  progress.rounds[practiceKey(levelKey, step)] = makeRound(levelKey, step);
+  if (levelKey === subtractionKey) {
+    const problems = [];
+    while (problems.length < 3) {
+      const a = randomInt(2, 19);
+      const b = randomInt(0, Math.min(9, a - 1));
+      if (!problems.some(([left, right]) => left === a && right === b)) problems.push([a, b]);
+    }
+    progress.rounds[subtractionKey] = { problems, index: 0, solved: false };
+  } else {
+    progress.rounds[practiceKey(levelKey, step)] = makeRound(levelKey, step);
+  }
   saveProgress();
 }
 
@@ -169,12 +186,20 @@ function renderRoute(focusHeading) {
   updateStars();
 
   if (game === "story-math" || (game === "addition" && levelKey === "start")) {
-    storyMath.start(game === "story-math");
+    storyMath.start(game);
     showScreen("story-math", focusHeading);
     return;
   }
 
-  if (game !== "addition") {
+  const subtracting = game === "subtraction";
+  if (subtracting && levelKey !== "easy") {
+    const round = progress.rounds[subtractionKey];
+    byId("subtract-easy").querySelector(".level-action").textContent =
+      round && round.index < round.problems.length ? "Resume" : "Start";
+    showScreen("subtract-levels", focusHeading);
+    return;
+  }
+  if (!subtracting && game !== "addition") {
     showScreen("games", focusHeading);
     return;
   }
@@ -189,31 +214,38 @@ function renderRoute(focusHeading) {
     return;
   }
 
-  if (stepKey === "steps") {
+  if (!subtracting && stepKey === "steps") {
     renderPracticeSteps(levelKey);
     showScreen("steps", focusHeading);
     return;
   }
 
-  activeLevel = levelKey;
+  activeLevel = subtracting ? subtractionKey : levelKey;
   const level = levels[levelKey];
-  if (Object.hasOwn(level.steps, stepKey)) activeStep = stepKey;
+  if (!subtracting && Object.hasOwn(level.steps, stepKey)) activeStep = stepKey;
   if (!currentRound()) startRound(levelKey, activeStep);
 
   const practice = level.steps[activeStep];
   for (const id of ["play-back", "result-back"]) {
     const link = byId(id);
-    link.href = practice ? "#addition/" + levelKey + "/steps" : "#addition";
+    link.href = subtracting ? "#subtraction" : practice ? "#addition/" + levelKey + "/steps" : "#addition";
     link.textContent = practice ? "Practice steps" : "Pick a level";
   }
 
   const round = currentRound();
-  if (round.index === roundLength) {
-    byId("result-message").textContent = "You earned " + roundLength + " stars on " + (practice?.name ?? level.name) + "!";
+  if (round.index === round.problems.length) {
+    byId("result-message").textContent = "You earned " + round.problems.length + " stars on " + (practice?.name ?? level.name) + "!";
+    [...document.querySelectorAll(".result-stars span")].forEach((star, i) => { star.hidden = i >= round.problems.length; });
     showScreen("result", focusHeading);
     return;
   }
 
+  byId("play-title").textContent = subtracting ? "Subtraction Garden" : "Addition Adventure";
+  byId("answer-label").textContent = subtracting ? "What is the difference?" : "What is the sum?";
+  byId("answer-instructions").textContent = subtracting
+    ? "Start in the ones box on the right. Leave the tens box empty if you don’t need it."
+    : additionInstructions;
+  equation.querySelector(".carry-work").hidden = subtracting;
   const levelTag = byId("current-level");
   levelTag.textContent = practice ? level.name + " · " + practice.name : level.name;
   levelTag.className = "level-tag level-" + levelKey;
@@ -222,16 +254,17 @@ function renderRoute(focusHeading) {
   showScreen("play", focusHeading || firstDigit !== null, firstDigit);
 }
 
-function renderAddend(id, number, showPlus = false) {
+function renderAddend(id, number, sign = "", width = String(number).length) {
   const digits = [...String(number)].reverse().map((digit) => {
     const cell = document.createElement("span");
     cell.textContent = digit;
     return cell;
   });
-  if (showPlus) {
+  if (sign) {
+    while (digits.length < width) digits.push(document.createElement("span"));
     const plus = document.createElement("span");
     plus.className = "addition-sign";
-    plus.textContent = "+";
+    plus.textContent = sign;
     digits.push(plus);
   }
   byId(id).replaceChildren(...digits);
@@ -309,26 +342,28 @@ function renderQuestion() {
   byId("problem-audio-status").textContent = "";
   const round = currentRound();
   const [left, right] = round.problems[round.index];
+  const subtracting = activeLevel === subtractionKey;
   const questionNumber = round.index + 1;
 
-  byId("question-number").textContent = "Question " + questionNumber + " of " + roundLength;
+  byId("question-number").textContent = "Question " + questionNumber + " of " + round.problems.length;
   progressDots.forEach((dot, index) => {
+    dot.hidden = index >= round.problems.length;
     dot.classList.toggle("solved", index < round.index || (index === round.index && round.solved));
     dot.classList.toggle("current", index === round.index && !round.solved);
   });
-  byId("equation-text").textContent = left + " + " + right + " =";
+  byId("equation-text").textContent = left + (subtracting ? " − " : " + ") + right + " =";
   renderAddend("top-addend", left);
-  renderAddend("bottom-addend", right, true);
+  renderAddend("bottom-addend", right, subtracting ? "−" : "+", String(left).length);
   const requiredPlaces = String(left).length;
-  const solvedDigits = round.solved ? [...String(left + right)].reverse() : [];
+  const solvedDigits = round.solved ? [...String(subtracting ? left - right : left + right)].reverse() : [];
   answerDigits.forEach((digit, place) => {
-    digit.hidden = place > requiredPlaces;
+    digit.hidden = subtracting ? place >= requiredPlaces : place > requiredPlaces;
     digit.value = digit.hidden ? "" : (round.solved ? solvedDigits[place] ?? "" : digitValue(round.draft?.[place]));
     digit.readOnly = round.solved;
     digit.classList.toggle("carry-digit", place === requiredPlaces);
   });
   carryNotes.forEach((note, index) => {
-    note.hidden = index >= requiredPlaces;
+    note.hidden = subtracting || index >= requiredPlaces;
     note.value = note.hidden ? "" : digitValue(round.notes?.[index]);
     note.readOnly = round.solved;
   });
@@ -338,7 +373,7 @@ function renderQuestion() {
   numberPad.disabled = round.solved;
   checkButton.hidden = round.solved;
   nextButton.hidden = !round.solved;
-  nextButton.textContent = questionNumber === roundLength ? "See your stars" : "Next question";
+  nextButton.textContent = questionNumber === round.problems.length ? "See your stars" : "Next question";
   hintButton.hidden = round.solved;
   hintStep.replaceChildren();
   setHintOpen(false);
@@ -365,7 +400,13 @@ function showHint() {
 
   if (!hintStep.childElementCount) {
     const round = currentRound();
-    buildAdditionHint(hintStep, columnWork(...round.problems[round.index]), () => {
+    if (activeLevel === subtractionKey) {
+      const [a, b] = round.problems[round.index];
+      const instruction = document.createElement("p");
+      instruction.textContent = "Cross out " + b + (b === 1 ? " apple." : " apples.") + " Count the apples left.";
+      hintStep.dataset.spoken = instruction.textContent;
+      hintStep.append(instruction, makeCounterGroup(a, "apple", "🍎"));
+    } else buildAdditionHint(hintStep, columnWork(...round.problems[round.index]), () => {
       resetReading(readHintButton, "hint-audio-status");
     });
   }
@@ -379,7 +420,7 @@ function resetReading(button, statusId) {
 }
 
 function renderStory(round, left, right) {
-  const story = round.index === roundLength - 1 ? getStory(activeLevel, round.story) : null;
+  const story = activeLevel !== subtractionKey && round.index === roundLength - 1 ? getStory(activeLevel, round.story) : null;
   const showStory = story?.pair[0] === left && story.pair[1] === right;
   foxStory.hidden = !showStory;
   readProblemButton.hidden = showStory;
@@ -406,12 +447,13 @@ function setFeedback(title, message, animation) {
 function checkAnswer(event) {
   event.preventDefault();
   const round = currentRound();
-  if (!round || round.solved || round.index >= roundLength) return;
+  if (!round || round.solved || round.index >= round.problems.length) return;
 
   readAloud.stop();
   const [left, right] = round.problems[round.index];
   const requiredPlaces = String(left).length;
-  const missingPlace = answerDigits.findIndex((digit, place) => place < requiredPlaces && !digit.value);
+  const requiredDigits = activeLevel === subtractionKey ? String(left - right).length : requiredPlaces;
+  const missingPlace = answerDigits.findIndex((digit, place) => place < requiredDigits && !digit.value);
   const moveFocus = !touchPointer.matches || answerFields.contains(document.activeElement);
   if (missingPlace !== -1) {
     setFeedback("Keep going!", "Fill in the highlighted box.");
@@ -419,7 +461,10 @@ function checkAnswer(event) {
     return;
   }
 
-  const columns = columnWork(left, right);
+  const subtracting = activeLevel === subtractionKey;
+  const columns = subtracting
+    ? Array.from(String(left - right).padStart(requiredPlaces, "0")).reverse().map(digit => ({ digit: Number(digit) }))
+    : columnWork(left, right);
   const wrongPlace = columns.findIndex((column, place) => Number(answerDigits[place].value) !== column.digit);
   if (wrongPlace !== -1) {
     const column = columns[wrongPlace];
@@ -431,6 +476,7 @@ function checkAnswer(event) {
     if (wrongPlace === requiredPlaces) {
       clue = "Check the extra box on the left. Use it for a carry from the " + placeNames[wrongPlace - 1] + ".";
     }
+    if (subtracting) clue = "Check the " + placeNames[wrongPlace] + " box. Use the apple hint to count what is left.";
     setFeedback("Try again!", "Take another look at the highlighted column.", "try-again");
     markColumn(wrongPlace, clue, moveFocus, true);
     playFeedbackSound("retry");
@@ -457,7 +503,7 @@ function nextQuestion() {
   delete round.notes;
   saveProgress();
 
-  if (round.index === roundLength) {
+  if (round.index === round.problems.length) {
     renderRoute(true);
   } else {
     renderQuestion();
@@ -470,6 +516,12 @@ function nextQuestion() {
     }
   }
 }
+
+byId("subtract-easy").addEventListener("click", () => {
+  const round = progress.rounds[subtractionKey];
+  if (!round || round.index === round.problems.length) startRound(subtractionKey);
+  window.location.hash = subtractionKey;
+});
 
 for (const button of levelButtons) {
   button.addEventListener("click", () => openPractice(button.dataset.level));
@@ -547,7 +599,7 @@ readProblemButton.addEventListener("click", () => {
   const round = currentRound();
   const [left, right] = round.problems[round.index];
   const instructions = byId("answer-instructions").textContent.trim();
-  const text = "What is " + left + " plus " + right + "? " + instructions;
+  const text = "What is " + left + (activeLevel === subtractionKey ? " minus " : " plus ") + right + "? " + instructions;
   readAloud.toggle(readProblemButton, byId("problem-audio-status"), text);
 });
 readHintButton.addEventListener("click", () => {

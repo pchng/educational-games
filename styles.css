@@ -242,7 +242,7 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 22.5rem));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.3rem;
   padding: 0;
   margin: 1rem 0 0;
@@ -829,7 +829,7 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
   font-size: .875rem;
 }
 
-.site-disclaimer { max-width: 76ch; }
+
 
 .sr-only {
   position: absolute;
@@ -865,7 +865,13 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
       url("./assets/meadow.webp") 91% bottom / auto 72% no-repeat;
   }
   .game-library { margin-top: 1.7rem; }
-  .game-grid { grid-template-columns: minmax(0, 1fr); }
+  .game-grid { gap: .4rem; }
+  .game-card { border-radius: .8rem; }
+  .game-card-copy { padding: .65rem .25rem; text-align: center; }
+  .game-card-copy h3 { font-size: clamp(.93rem, 3.5vw, 1.2rem); overflow-wrap: anywhere; }
+  .game-card-copy p, .game-card-copy .button { display: none; }
+  .game-card-link { height: 100%; }
+  .game-card .subtract-art { font-size: clamp(1.25rem, 5vw, 2rem); }
   .level-intro { grid-template-columns: 1fr; gap: .8rem; }
   .level-intro img { justify-self: start; max-width: 15rem; }
   .level-grid { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
@@ -929,3 +935,8 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 .counter-group { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .5rem; margin: .4rem; background: #f5ebd9; border-radius: .75rem; }
 .counter-group button { font-size: 1.45rem; cursor: pointer; }
 .counter-group button[aria-pressed="true"] { opacity: .48; text-decoration: line-through; background: #d2decf; }
+
+.subtract-art {
+  display: flex; align-items: center; justify-content: center; gap: .3em;
+  background: #e4efd6; color: #326444; font-size: clamp(2.8rem, 5vw, 4rem);
+}
