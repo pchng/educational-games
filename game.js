@@ -28,6 +28,7 @@ const readHintButton = byId("read-hint");
 const readClueButton = byId("read-clue");
 const feedbackSounds = {
   correct: new Audio("./assets/correct.wav"),
+  treasure: new Audio("./assets/treasure.wav"),
   retry: new Audio("./assets/try-again.wav"),
 };
 
@@ -59,6 +60,7 @@ function loadProgress() {
     }
     progress.soundEnabled = saved.soundEnabled !== false;
 
+    if (validJourney(saved.rounds?.journey)) progress.rounds.journey = saved.rounds.journey;
     const subtraction = saved.rounds?.[subtractionKey];
     if (isValidRound(subtraction, { min: 0, max: 19 }, 3) &&
         subtraction.problems.every(([a, b]) => a >= 2 && b < a && b < 10)) {
@@ -185,6 +187,36 @@ function renderRoute(focusHeading) {
   readAloud.stop();
   updateStars();
 
+  const journey = game === "journey";
+  byId("trail").hidden = !journey;
+  byId("column-play").hidden = false;
+  byId("round-dots").hidden = journey;
+  if (journey) {
+    activeLevel = "journey";
+    if (!currentRound()) {
+      progress.rounds.journey = makeJourney();
+      saveProgress();
+    }
+    const round = currentRound();
+    byId("play-title").textContent = "Wonder Trail";
+    byId("play-back").href = "#games";
+    byId("play-back").textContent = "All games";
+    byId("current-level").textContent = "Guide Fox to the star";
+    byId("current-level").className = "level-tag level-easy";
+    const finished = round.index === round.problems.length;
+    byId("column-play").hidden = finished;
+    byId("trail-prize").hidden = !finished;
+    drawJourney(round);
+    if (finished) {
+      const world = trailWorlds[round.world];
+      byId("trail-emblem").textContent = world.emblem;
+      byId("trail-reward").textContent = "You earned the " + world.prize + " and 6 stars!";
+    } else {
+      renderQuestion();
+    }
+    showScreen("play", focusHeading, finished ? byId("trail-finish") : byId("play-title"));
+    return;
+  }
   if (game === "story-math" || (game === "addition" && levelKey === "start")) {
     storyMath.start(game);
     showScreen("story-math", focusHeading);
@@ -241,11 +273,6 @@ function renderRoute(focusHeading) {
   }
 
   byId("play-title").textContent = subtracting ? "Subtraction Garden" : "Addition Adventure";
-  byId("answer-label").textContent = subtracting ? "What is the difference?" : "What is the sum?";
-  byId("answer-instructions").textContent = subtracting
-    ? "Start in the ones box on the right. Leave the tens box empty if you don’t need it."
-    : additionInstructions;
-  equation.querySelector(".carry-work").hidden = subtracting;
   const levelTag = byId("current-level");
   levelTag.textContent = practice ? level.name + " · " + practice.name : level.name;
   levelTag.className = "level-tag level-" + levelKey;
@@ -337,12 +364,22 @@ function eraseDigit(field, moveFocus) {
   selectDigit(target, moveFocus);
 }
 
+function isSubtractionQuestion() {
+  const round = currentRound();
+  return activeLevel === subtractionKey || round.kinds?.[round.index] === "subtract";
+}
+
 function renderQuestion() {
   readAloud.stop();
   byId("problem-audio-status").textContent = "";
   const round = currentRound();
   const [left, right] = round.problems[round.index];
-  const subtracting = activeLevel === subtractionKey;
+  const subtracting = isSubtractionQuestion();
+  byId("answer-label").textContent = subtracting ? "What is the difference?" : "What is the sum?";
+  byId("answer-instructions").textContent = subtracting
+    ? "Start in the ones box on the right. Leave the tens box empty if you don’t need it."
+    : additionInstructions;
+  equation.querySelector(".carry-work").hidden = subtracting;
   const questionNumber = round.index + 1;
 
   byId("question-number").textContent = "Question " + questionNumber + " of " + round.problems.length;
@@ -400,7 +437,7 @@ function showHint() {
 
   if (!hintStep.childElementCount) {
     const round = currentRound();
-    if (activeLevel === subtractionKey) {
+    if (isSubtractionQuestion()) {
       const [a, b] = round.problems[round.index];
       const instruction = document.createElement("p");
       instruction.textContent = "Cross out " + b + (b === 1 ? " apple." : " apples.") + " Count the apples left.";
@@ -420,7 +457,7 @@ function resetReading(button, statusId) {
 }
 
 function renderStory(round, left, right) {
-  const story = activeLevel !== subtractionKey && round.index === roundLength - 1 ? getStory(activeLevel, round.story) : null;
+  const story = activeLevel !== "journey" && activeLevel !== subtractionKey && round.index === roundLength - 1 ? getStory(activeLevel, round.story) : null;
   const showStory = story?.pair[0] === left && story.pair[1] === right;
   foxStory.hidden = !showStory;
   readProblemButton.hidden = showStory;
@@ -452,7 +489,7 @@ function checkAnswer(event) {
   readAloud.stop();
   const [left, right] = round.problems[round.index];
   const requiredPlaces = String(left).length;
-  const requiredDigits = activeLevel === subtractionKey ? String(left - right).length : requiredPlaces;
+  const requiredDigits = isSubtractionQuestion() ? String(left - right).length : requiredPlaces;
   const missingPlace = answerDigits.findIndex((digit, place) => place < requiredDigits && !digit.value);
   const moveFocus = !touchPointer.matches || answerFields.contains(document.activeElement);
   if (missingPlace !== -1) {
@@ -461,7 +498,7 @@ function checkAnswer(event) {
     return;
   }
 
-  const subtracting = activeLevel === subtractionKey;
+  const subtracting = isSubtractionQuestion();
   const columns = subtracting
     ? Array.from(String(left - right).padStart(requiredPlaces, "0")).reverse().map(digit => ({ digit: Number(digit) }))
     : columnWork(left, right);
@@ -483,8 +520,22 @@ function checkAnswer(event) {
     return;
   }
 
-  round.solved = true;
   progress.stars++;
+  if (activeLevel === "journey") {
+    round.index++;
+    delete round.draft;
+    delete round.notes;
+    saveProgress();
+    const finished = round.index === round.problems.length;
+    renderRoute(finished);
+    playFeedbackSound(finished ? "treasure" : "correct");
+    if (!finished) {
+      setFeedback("One step closer!", "Fox moved ahead. Try the next question.", "celebrate");
+      selectAnswerDigit(0, !touchPointer.matches);
+    }
+    return;
+  }
+  round.solved = true;
   saveProgress();
   updateStars();
   renderQuestion();
@@ -516,6 +567,12 @@ function nextQuestion() {
     }
   }
 }
+
+byId("new-trail").addEventListener("click", () => {
+  progress.rounds.journey = makeJourney(currentRound().world);
+  saveProgress();
+  renderRoute(true);
+});
 
 byId("subtract-easy").addEventListener("click", () => {
   const round = progress.rounds[subtractionKey];
@@ -599,7 +656,7 @@ readProblemButton.addEventListener("click", () => {
   const round = currentRound();
   const [left, right] = round.problems[round.index];
   const instructions = byId("answer-instructions").textContent.trim();
-  const text = "What is " + left + (activeLevel === subtractionKey ? " minus " : " plus ") + right + "? " + instructions;
+  const text = "What is " + left + (isSubtractionQuestion() ? " minus " : " plus ") + right + "? " + instructions;
   readAloud.toggle(readProblemButton, byId("problem-audio-status"), text);
 });
 readHintButton.addEventListener("click", () => {

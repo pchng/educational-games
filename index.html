@@ -12,6 +12,7 @@
   <script src="./addition-guide.js" defer></script>
   <script src="./read-aloud.js" defer></script>
   <script src="./story-math.js" defer></script>
+  <script src="./journey.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
@@ -80,6 +81,12 @@
               </div>
             </a>
           </li>
+          <li class="game-card"><a class="game-card-link" href="#journey" aria-labelledby="trail-action trail-title">
+            <div class="card-art trail-art" aria-hidden="true">🌲 🦊 🏰</div>
+            <div class="game-card-copy"><h3 id="trail-title">Wonder Trail</h3>
+              <p>Guide Fox along a winding path to a prize.</p>
+              <span class="button button-primary" id="trail-action">Start a journey</span>
+            </div></a></li>
         </ul>
       </section>
     </section>
@@ -206,7 +213,17 @@
         <span class="level-tag" id="current-level"></span>
       </div>
 
-      <div class="play-grid">
+      <section id="trail" hidden aria-labelledby="trail-name">
+        <div class="trail-caption"><h2 id="trail-name"></h2><span id="trail-progress" role="status"></span></div>
+        <svg id="trail-board" viewBox="0 0 720 194" aria-hidden="true"></svg>
+        <div id="trail-prize" hidden>
+          <span id="trail-emblem" aria-hidden="true"></span>
+          <h2 tabindex="-1" id="trail-finish">You reached the treasure!</h2>
+          <p id="trail-reward"></p>
+          <button type="button" class="button button-primary" id="new-trail">Play a new journey</button>
+        </div>
+      </section>
+      <div class="play-grid" id="column-play">
         <div class="problem-card">
           <div class="round-progress">
             <span id="question-number"></span>
