@@ -946,7 +946,7 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 .trail-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem; padding: .65rem 1rem; }
 .trail-caption h2 { font-size: clamp(1.1rem, 3vw, 1.55rem); }
 #trail-progress { font-weight: 800; }
-#trail-board { display: block; width: 100%; max-height: 14rem; background: #e8f1df; }
+#trail-board { display: block; width: 100%; aspect-ratio: 1; background: #e8f1df; }
 #trail-prize { padding: 1.2rem; text-align: center; background: radial-gradient(ellipse at center, #fff8d5, #e6f2d8); }
 #trail-prize p { margin: .5rem 0 1rem; }
 #trail-emblem { display: inline-block; font-size: 4rem; }
@@ -958,4 +958,13 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
     75% { transform: rotate(-6deg); }
     100% { transform: none; }
   }
+}
+
+#trail { max-width: 38rem; margin-inline: auto; }
+@media (min-width: 54rem) {
+  #play-screen:has(#trail:not([hidden])) { display: grid; grid-template-columns: 1fr 1.1fr; align-items: start; gap: 1rem; }
+  #play-screen:has(#trail:not([hidden])) > :is(.text-link, .play-heading) { grid-column: 1 / -1; }
+  #trail { width: 100%; }
+  #trail:not([hidden]) + .play-grid { grid-template-columns: 1fr; }
+  #trail:has(#trail-prize:not([hidden])) { grid-column: 1 / -1; }
 }

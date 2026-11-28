@@ -29,6 +29,28 @@ function validJourney(round) {
     });
 }
 
+// Each route visits the outer edges and the center. Empty cells hold landmarks beside the trail.
+const trailRoutes = [
+  [[0,6],[0,4],[2,4],[2,6],[6,6],[6,4],[4,4],[4,2],[6,2],[6,0],[2,0],[2,2],[0,2],[0,0]],
+  [[0,0],[4,0],[4,2],[6,2],[6,6],[2,6],[2,4],[0,4],[0,2],[2,2],[2,3],[4,3],[4,5],[5,5]],
+];
+const trailLandmarks = [
+  [["🍄","Fairy caps"],["🦉","Owl hollow"],["🦄","Unicorn glen"],["🪷","Lily pond"],["🦋","Wing woods"],["🔮","Magic grove"]],
+  [["🏰","Sky castle"],["🎈","Balloon port"],["🌈","Rainbow arch"],["🐉","Dragon nest"],["🌙","Moon cove"],["🪁","Kite hill"]],
+  [["🎡","Fun fair"],["🚂","Train depot"],["🍦","Scoop shop"],["🛝","Play park"],["🐠","Aquarium"],["🚀","Space lab"]],
+];
+
+function roundedTrail(points) {
+  let path = "M" + points[0].join(" ");
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i];
+    const [ax, ay] = points[i - 1];
+    const [bx, by] = points[i + 1];
+    path += ` L${x + (ax-x)*.28} ${y + (ay-y)*.28} Q${x} ${y} ${x + (bx-x)*.28} ${y + (by-y)*.28}`;
+  }
+  return path + " L" + points.at(-1).join(" ");
+}
+
 // The board uses one coordinate system so the path, spaces and pawn stay aligned at any width.
 function drawJourney(round) {
   const board = byId("trail-board");
@@ -46,34 +68,75 @@ function drawJourney(round) {
     return el;
   }
   board.replaceChildren();
-  node("rect", { width: 720, height: 194, fill: world.sky });
-  node("circle", { cx: 75 + random()*560, cy: 24, r: 18, fill: "#fff4c9" });
-  node("path", { d: "M0 74 Q74 10 160 58 T335 55 T525 55 T720 48 V194 H0Z", fill: world.far });
-  node("path", { d: "M0 89 Q112 44 221 78 T480 74 T720 71 V194 H0Z", fill: world.land });
-  const points = Array.from({length:7}, (_,i) => [42 + i*106, (i%2 ? 91 : 135) + Math.round(random()*15)]);
-  for (let i=0; i<17; i++) {
-    const x = i * 43 + random()*20;
-    const y = i%3 ? 49 + random()*22 : 184;
-    node("text", { x, y, "font-size": 20 + random()*14, "text-anchor":"middle" }, world.decor[Math.floor(random()*world.decor.length)]);
+  const route = trailRoutes[Math.floor(random() * trailRoutes.length)];
+  const turns = Math.floor(random() * 4);
+  const mirror = random() < .5;
+  function position(col, row) {
+    if (mirror) col = 6 - col;
+    for (let i = 0; i < turns; i++) [col, row] = [6-row, col];
+    return [52 + col*82, 52 + row*82];
   }
-  let path = "M" + points[0].join(" ");
-  for (let i=1; i<points.length; i++) {
-    const [x,y] = points[i], [prevX,prevY] = points[i-1];
-    path += ' C' + (prevX+53) + ' ' + prevY + ' ' + (x-53) + ' ' + y + ' ' + x + ' ' + y;
+  const cells = [route[0]];
+  for (const [endX, endY] of route.slice(1)) {
+    let [x, y] = cells.at(-1);
+    while (x !== endX || y !== endY) {
+      x += Math.sign(endX-x);
+      y += Math.sign(endY-y);
+      cells.push([x,y]);
+    }
   }
-  for (const [stroke,width] of [[world.edge,19],["#ffedc2",14]]) {
-    node("path", { d:path, fill:"none", stroke, "stroke-width":width });
+  const points = cells.map(([x,y]) => position(x,y));
+  const stops = Array.from({length:7}, (_,i) => Math.round(i*(cells.length-1)/6));
+  const open = [];
+  for (let y=0; y<7; y++) {
+    for (let x=0; x<7; x++) {
+      if (!cells.some(([cx,cy]) => cx===x && cy===y)) open.push([x,y]);
+    }
   }
+  node("rect", { width:596, height:596, fill:world.land });
+  const landmarks = [...trailLandmarks[round.world]];
+  for (const stop of stops.slice(1)) {
+    const [cx,cy] = cells[stop];
+    const distance = ([x,y]) => Math.abs(cx-x) + Math.abs(cy-y);
+    open.sort((a,b) => distance(a)-distance(b));
+    const [x,y] = position(...open.shift());
+    const [icon,name] = landmarks.splice(Math.floor(random()*landmarks.length),1)[0];
+    node("ellipse", {cx:x, cy:y, rx:39, ry:32, fill:world.sky, stroke:world.far, "stroke-width":2});
+    node("text", {x, y:y+7, "font-size":34, "text-anchor":"middle"}, icon);
+    node("text", {x, y:y+25, "font-size":13, "font-weight":800, fill:"#253c37", "text-anchor":"middle"}, name);
+  }
+  for (const cell of open) {
+    const [x,y] = position(...cell);
+    node("ellipse", {cx:x, cy:y+7, rx:22, ry:8, fill:world.far, opacity:.65});
+    node("text", {x,y:y+8,"text-anchor":"middle","font-size":23+random()*12}, world.decor[Math.floor(random()*world.decor.length)]);
+  }
+
   const step = round.index + Number(round.solved);
-  points.forEach(([x,y],i) => {
-    node("circle", { cx:x, cy:y, r:16, fill:i<=step ? "#327451" : "#fffaf0", stroke:world.edge, "stroke-width":2 });
-    node("text", { x, y:y+6, "text-anchor":"middle", "font-size":18, fill:i<=step ? "white" : "#314734" }, i===6 ? "★" : String(i));
+  const segments = [];
+  for (let i=1; i<stops.length; i++) {
+    const d = roundedTrail(points.slice(stops[i-1],stops[i]+1));
+    segments.push(d);
+    for (const [stroke,width] of [[world.edge,23],["#fff0cd",17]]) {
+      node("path", {d, fill:"none", stroke, "stroke-width":width, "stroke-linecap":"round"});
+    }
+    node("path", {d, fill:"none", stroke:i<=step ? "#459365" : "#c69b6a", "stroke-width":3, "stroke-dasharray":"3 9", "stroke-linecap":"round"});
+  }
+  stops.forEach((stop,i) => {
+    const [x,y] = points[stop];
+    node("circle", {cx:x, cy:y, r:19, fill:i<=step ? "#327451" : "#fffaf0", stroke:world.edge, "stroke-width":3});
+    node("text", {x, y:y+7, "text-anchor":"middle", "font-size":20, "font-weight":800, fill:i<=step ? "white" : "#314734"}, i===6 ? "★" : String(i));
   });
-  const [x,y] = points[step];
-  const pawn = node("text", { x, y:y-18, "text-anchor":"middle", "font-size":34 }, "🦊");
+  const [x,y] = points[stops[step]];
+  const pawn = node("text", {x:0, y:-15, transform:`translate(${x} ${y})`, "text-anchor":"middle", "font-size":37}, "🦊");
   if (step && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const [px,py] = points[step-1];
-    pawn.animate([{transform:'translate('+(px-x)+'px,'+(py-y)+'px)'},{transform:'translate(0,0)'}], {duration:480,easing:"ease-out"});
+    const motion = document.createElementNS(board.namespaceURI, "animateMotion");
+    motion.setAttribute("path", segments[step-1]);
+    motion.setAttribute("dur", "850ms");
+    motion.setAttribute("begin", "indefinite");
+    motion.setAttribute("fill", "freeze");
+    pawn.removeAttribute("transform");
+    pawn.append(motion);
+    motion.beginElement();
   }
   byId("trail-name").textContent = world.name;
   byId("trail-progress").textContent = "Space " + step + " of 6";
