@@ -7,15 +7,30 @@ const trailWorlds = [
 ];
 
 function makeJourney(previousWorld) {
-  const kinds = shuffle(["easy", "medium", "subtract", "easy", "medium", "subtract"]);
-  const pools = { easy: makeRound("easy").problems, medium: makeRound("medium").problems };
+  const kinds = shuffle(["medium", "medium", "subtract", "medium", "medium", "subtract"]);
+  const additions = makeRound("medium").problems;
   const problems = kinds.map(kind => {
-    if (kind !== "subtract") return pools[kind].pop();
+    if (kind !== "subtract") return additions.pop();
     const a = randomInt(2, 19);
     return [a, randomInt(0, Math.min(a - 1, 9))];
   });
   const world = shuffle([0, 1, 2].filter(i => i !== previousWorld))[0];
   return { world, kinds, problems, seed: randomInt(1, 999999), index: 0, solved: false };
+}
+
+function upgradeJourneyAdditions(round) {
+  let changed = false;
+  for (let i = round.index; i < round.kinds.length; i++) {
+    if (round.kinds[i] !== "easy") continue;
+    round.kinds[i] = "medium";
+    round.problems[i] = makeRound("medium").problems[0];
+    if (i === round.index) {
+      delete round.draft;
+      delete round.notes;
+    }
+    changed = true;
+  }
+  return changed;
 }
 
 function validJourney(round) {

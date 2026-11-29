@@ -239,6 +239,8 @@ function renderRoute(focusHeading) {
     if (!currentRound()) {
       progress.rounds.journey = makeJourney();
       saveProgress();
+    } else if (upgradeJourneyAdditions(currentRound())) {
+      saveProgress();
     }
     const round = currentRound();
     byId("play-title").textContent = "Wonder Trail";
