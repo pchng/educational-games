@@ -1,27 +1,47 @@
 "use strict";
 
 const figures = [
-  ["pip", "Pip the Fox Scout", 10, "A smiling orange fox in a scout hat and green neckerchief."],
-  ["clover", "Clover the Gardener", 12, "A rabbit gardener in overalls holding a carrot."],
-  ["moss", "Moss the Librarian", 15, "A turtle in round glasses holding a book."],
-  ["poppy", "Poppy the Baker", 18, "A mouse in a baker’s hat and apron."],
-  ["bramble", "Bramble the Mail Carrier", 20, "A hedgehog carrying a leather mailbag."],
-  ["finn", "Captain Finn", 24, "An otter in a striped sailor shirt holding a paper boat."],
-  ["juniper", "Juniper the Fiddler", 28, "A frog playing a little wooden violin."],
-  ["maple", "Maple the Painter", 32, "A red panda in a paint-splashed apron."],
-  ["hazel", "Pilot Hazel", 36, "A squirrel pilot wearing aviator goggles."],
-  ["luna", "Luna the Stargazer", 40, "An owl in a starry hat beside a telescope."],
-  ["coral", "Coral the Mermaid", 45, "An axolotl mermaid wearing pearls."],
-  ["sunny", "Sunny the Dancer", 50, "A smiling sunflower dancer with leafy shoes."],
-  ["daisy", "Queen Daisy", 55, "A honeybee queen wearing a flower crown."],
-  ["ember", "Ember the Dragon", 60, "A small dragon with golden wings."],
-  ["iris", "Princess Iris", 65, "A princess in a lilac dress carrying flowers."],
-  ["skye", "Skye the Cloud Cat", 70, "A winged snow leopard wearing a cloud cape."],
-  ["nova", "Nova the Moon Mage", 75, "A rabbit mage carrying a crescent-moon wand."],
-  ["aurora", "Aurora the Unicorn", 80, "A unicorn with a colorful mane."],
-  ["marina", "Princess Marina", 90, "An ocean princess in a turquoise gown."],
-  ["sol", "Sol the Golden Griffin", 100, "A golden griffin with sunrise-colored feathers."],
-].map(([id, name, cost, description]) => ({id, name, cost, description}));
+  ["pip", "Pip the Fox Scout", 10, "A smiling orange fox in a scout hat and green neckerchief.",
+    "Pip walks the woodland paths each morning, looking for tiny tracks in the mud. When a friend loses the way home, Pip ties a green ribbon to a branch to show which way to go."],
+  ["clover", "Clover the Gardener", 12, "A rabbit gardener in overalls holding a carrot.",
+    "Clover grows twisty carrots and peas that curl around the garden gate. Every Friday, she pulls up her funniest-looking carrot and invites a neighbor to share it for lunch."],
+  ["moss", "Moss the Librarian", 15, "A turtle in round glasses holding a book.",
+    "Moss runs a little library inside a hollow log. He always has time to find the perfect book, even if he has to carry the reader home on his shell to finish the last chapter."],
+  ["poppy", "Poppy the Baker", 18, "A mouse in a baker’s hat and apron.",
+    "Poppy gets up before the birds to bake buns shaped like little moons. When the kitchen smells of cinnamon, she opens her tiny window and passes the first warm bun to the morning mail carrier."],
+  ["bramble", "Bramble the Mail Carrier", 20, "A hedgehog carrying a leather mailbag.",
+    "Bramble knows the address of every burrow in the woods. Rain makes the ink on letters run, so on wet mornings he tucks each envelope under a leaf before he sets off."],
+  ["finn", "Captain Finn", 24, "An otter in a striped sailor shirt holding a paper boat.",
+    "Finn sails paper boats down the creek and draws maps of the islands they pass. His favorite island is just big enough for a picnic blanket and two friends with soggy paws."],
+  ["juniper", "Juniper the Fiddler", 28, "A frog playing a little wooden violin.",
+    "Juniper plays the fiddle on a broad lily pad. Crickets chirp along, and when a raindrop lands on the pond, he tries to fit its little plip into his tune."],
+  ["maple", "Maple the Painter", 32, "A red panda in a paint-splashed apron.",
+    "Maple paints portraits for friends who sit beside her easel. She always asks them to bring something they love, which is how she ended up painting a beetle hugging an enormous strawberry."],
+  ["hazel", "Pilot Hazel", 36, "A squirrel pilot wearing aviator goggles.",
+    "Hazel flies a little plane above the treetops, watching for the first red leaves of autumn. When she lands, she draws what she saw on a postcard for friends who like to keep their paws on the ground."],
+  ["luna", "Luna the Stargazer", 40, "An owl in a starry hat beside a telescope.",
+    "Luna rolls her telescope out as soon as the sky turns dark. She helps sleepy friends spot the moon’s craters, then lets each visitor invent a name for a group of stars."],
+  ["coral", "Coral the Mermaid", 45, "An axolotl mermaid wearing pearls.",
+    "Coral tends an underwater nursery where baby seahorses practice holding on with their tails. She plants soft ribbons of seaweed so even the smallest swimmer has a place to rest."],
+  ["sunny", "Sunny the Dancer", 50, "A smiling sunflower dancer with leafy shoes.",
+    "Sunny teaches dancing wherever a patch of sunlight lands. Her favorite step is the seed hop: curl up small, spring into the air, and stretch both arms out like leaves."],
+  ["daisy", "Queen Daisy", 55, "A honeybee queen wearing a flower crown.",
+    "Daisy leads her bees to blossoms full of nectar. Back at the hive she dances a little map, wiggling and turning until every bee knows where to find the sweetest flowers."],
+  ["ember", "Ember the Dragon", 60, "A small dragon with golden wings.",
+    "Ember is learning to breathe just enough warm air to toast a marshmallow. His friends bring sticks to the campfire, and Ember saves the first golden marshmallow for whoever helped gather the wood."],
+  ["iris", "Princess Iris", 65, "A princess in a lilac dress carrying flowers.",
+    "Iris keeps a tiny greenhouse behind the palace kitchen. She trades seeds with travelers and paints a picture of each new flower in a book that is getting too thick to close."],
+  ["skye", "Skye the Cloud Cat", 70, "A winged snow leopard wearing a cloud cape.",
+    "Skye glides between mountaintops with a cape as soft as mist. After a snowfall, she follows paw prints from the air to help little cubs find their way back to their den."],
+  ["nova", "Nova the Moon Mage", 75, "A rabbit mage carrying a crescent-moon wand.",
+    "Nova carries a wand shaped like a slice of moon. One gentle tap makes the path glow just long enough for late-night travelers to step around puddles without waking the frogs."],
+  ["aurora", "Aurora the Unicorn", 80, "A unicorn with a colorful mane.",
+    "Aurora visits the meadow after rain to look for rainbows in the puddles. She stands very still so the smallest animals can climb onto her back for a better view."],
+  ["marina", "Princess Marina", 90, "An ocean princess in a turquoise gown.",
+    "Marina listens for music in shells that wash up beside her palace. She gathers her favorites into a seaside orchestra, with tiny crabs tapping the beat on smooth stones."],
+  ["sol", "Sol the Golden Griffin", 100, "A golden griffin with sunrise-colored feathers.",
+    "Sol flies up the mountain each morning to catch the first light on his golden feathers. Down in the valley, his bright wings tell his friends that a brand-new day has begun."],
+].map(([id, name, cost, description, bio]) => ({id, name, cost, description, bio}));
 
 let collectionOnly = false;
 
@@ -31,6 +51,7 @@ function renderShop() {
   byId("shop-owned").setAttribute("aria-pressed", String(collectionOnly));
   byId("shop-owned").textContent = "My collection (" + progress.owned.length + "/" + figures.length + ")";
   byId("shop-empty").hidden = !collectionOnly || progress.owned.length > 0;
+  renderGarden();
   const cards = [];
   for (const figure of figures) {
     const owned = progress.owned.includes(figure.id);
@@ -47,9 +68,14 @@ function renderShop() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "button button-primary";
-    button.textContent = owned ? "Collected" : "Buy · " + figure.cost + " coins";
-    button.setAttribute("aria-label", owned ? figure.name + ", collected" : "Buy " + figure.name + " for " + figure.cost + " coins");
-    button.disabled = owned || progress.coins < figure.cost;
+    button.textContent = owned ? "Meet friend" : "Buy · " + figure.cost + " coins";
+    button.setAttribute("aria-label", owned ? "Meet " + figure.name : "Buy " + figure.name + " for " + figure.cost + " coins");
+    button.disabled = !owned && progress.coins < figure.cost;
+    button.dataset.friend = figure.id;
+    if (owned) {
+      card.classList.add("owned-figure");
+      card.addEventListener("click", () => meetFriend(figure));
+    }
     button.addEventListener("click", () => {
       if (progress.owned.includes(figure.id) || progress.coins < figure.cost) return;
       progress.coins -= figure.cost;
@@ -60,8 +86,7 @@ function renderShop() {
       renderShop();
       const message = byId("shop-message");
       message.textContent = figure.name + " joined your collection!";
-      message.tabIndex = -1;
-      message.focus({preventScroll:true});
+      meetFriend(figure);
     });
     card.append(image, name, button);
     cards.push(card);

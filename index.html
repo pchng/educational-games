@@ -15,6 +15,7 @@
   <script src="./journey.js" defer></script>
   <script src="./comparison.js" defer></script>
   <script src="./collectibles.js" defer></script>
+  <script src="./garden.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
@@ -118,8 +119,27 @@
       </div>
       <p id="shop-message" role="status"></p>
       <p id="shop-empty" hidden>Your friends will appear here when you buy your first figure.</p>
+      <section id="figure-garden" hidden aria-labelledby="garden-heading">
+        <h2 id="garden-heading" tabindex="-1">My garden</h2>
+        <p>Choose a friend, then tap a patch of grass. You can also drag friends around.</p>
+        <div class="garden-tools">
+          <label for="garden-picker">Garden friend</label>
+          <select id="garden-picker"></select>
+          <button id="garden-remove" type="button" class="button button-outline" hidden>Put back on shelf</button>
+        </div>
+        <div id="garden-lawn" role="group" aria-label="Garden patches"></div>
+        <p id="garden-status" role="status"></p>
+      </section>
       <ul class="figure-grid" id="figure-grid"></ul>
     </section>
+
+    <dialog id="friend-dialog" aria-labelledby="friend-name" aria-describedby="friend-bio">
+      <form method="dialog"><button class="button button-outline" autofocus>Close</button></form>
+      <img id="friend-portrait" alt="">
+      <h2 id="friend-name"></h2>
+      <p id="friend-bio"></p>
+      <button type="button" id="friend-place" class="button button-primary">Arrange in my garden</button>
+    </dialog>
 
     <section id="comparison-screen" class="inner-screen" aria-labelledby="compare-heading" hidden>
       <a class="text-link" href="#games">All games</a>

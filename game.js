@@ -192,6 +192,7 @@ function renderPracticeSteps(levelKey) {
 }
 
 function renderRoute(focusHeading) {
+  if (byId("friend-dialog").open) byId("friend-dialog").close();
   const [game, levelKey, stepKey] = window.location.hash.slice(1).split("/");
   activeLevel = null;
   activeStep = "";

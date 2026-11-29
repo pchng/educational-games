@@ -999,3 +999,20 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
   .figure-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
   .figure-card { padding: .5rem; }
 }
+
+.owned-figure { cursor: pointer; }
+#friend-dialog { width: min(32rem, 94vw); max-height: 92dvh; overflow: auto; margin: auto; padding: 1.2rem; border: 2px solid #d6d6b4; border-radius: 1.4rem; background: #fffaf0; color: var(--ink); }
+#friend-dialog::backdrop { background: #243e35ad; }
+#friend-dialog form { display: flex; justify-content: flex-end; }
+#friend-portrait { display: block; margin: 0 auto; width: min(100%, 24rem, 43dvh); aspect-ratio: 1; object-fit: contain; }
+#friend-bio { margin: .5rem 0 1rem; line-height: 1.55; }
+#figure-garden { margin: 1rem 0 2rem; padding: clamp(.55rem,2vw,1.3rem); border: 1px solid #c4d7be; border-radius: 1.2rem; background: #f3f7e9; }
+.garden-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .7rem 0; }
+.garden-tools select { max-width: 100%; padding: .5rem; min-height: 44px; font: inherit; border-radius: .6rem; background: white; }
+#garden-lawn { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: repeat(4,1fr); aspect-ratio: 1.9; min-height: 13rem; padding: .35rem; border-radius: 1rem; background: linear-gradient(to bottom,#edf5d357,#c3dc95a8), url("./assets/meadow.webp") center / cover; }
+.garden-patch { position: relative; min-width: 0; min-height: 0; padding: 0; border: 1px dashed #44643145; border-radius: 26%; background: transparent; cursor: pointer; }
+.garden-patch:is(:focus-visible,:hover,.picked) { background: #fff8; outline: 2px solid #486c47; z-index: 1; }
+.garden-patch[data-friend] { touch-action: none; cursor: grab; }
+.garden-patch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
+.garden-patch.dragging { z-index: 3; }
+#garden-status:not(:empty) { margin-top: .5rem; }
