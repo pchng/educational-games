@@ -17,6 +17,7 @@
   <script src="./collectibles.js" defer></script>
   <script src="./garden.js" defer></script>
   <script src="./achievements.js" defer></script>
+  <script src="./treasure.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
@@ -50,8 +51,11 @@
         <div class="hero-copy">
           <h1 id="home-title" tabindex="-1">Play, learn,<br><em>grow.</em></h1>
           <p>Earn stars and coins as you play.</p>
-          <a class="button button-primary" href="#collectibles">Collectibles shop</a>
-          <a class="button button-outline" href="#achievements">Achievements</a>
+          <nav class="reward-links" aria-label="Rewards">
+            <a class="button button-primary" href="#collectibles">Collectibles shop</a>
+            <a class="button button-outline" href="#achievements">Achievements</a>
+            <a class="button button-outline" href="#treasure"><span>Treasure Chests<span id="home-chest-count"></span></span></a>
+          </nav>
         </div>
       </div>
 
@@ -108,6 +112,31 @@
           </li>
         </ul>
       </section>
+    </section>
+
+    <nav class="reward-links" id="reward-nav" aria-label="Rewards" hidden>
+      <a class="button button-outline" href="#collectibles">Collectibles</a>
+      <a class="button button-outline" href="#achievements">Achievements</a>
+      <a class="button button-outline" href="#treasure">Treasure Chests</a>
+    </nav>
+    <section id="treasure-screen" class="inner-screen" aria-labelledby="treasure-heading" hidden>
+      <a class="text-link" href="#games">All games</a>
+      <div class="play-heading"><h1 id="treasure-heading" tabindex="-1">Treasure Chests</h1></div>
+      <p>Earn a chest for every 5 correct answers. Open it to find a surprise gemstone.</p>
+      <div class="chest-panel">
+        <img id="chest-picture" src="./assets/treasure/chest.webp" alt="" width="150" height="150">
+        <div><h2 id="chest-count"></h2>
+          <p id="chest-progress"></p>
+          <button class="button button-primary" type="button" id="open-chest">Open one chest</button>
+        </div>
+      </div>
+      <div id="gem-spotlight" hidden aria-hidden="true">
+        <img id="gem-prize" alt="">
+        <strong id="gem-prize-name"></strong>
+      </div>
+      <p id="gem-reveal" role="status" aria-atomic="true"></p>
+      <h2>My gemstones</h2>
+      <ul id="gem-collection"></ul>
     </section>
 
     <section id="achievements-screen" class="inner-screen" aria-labelledby="achievement-heading" hidden>

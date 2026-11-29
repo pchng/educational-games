@@ -40,3 +40,7 @@ All code, illustrations, and fonts are served with the site. The app uses no acc
 ## Achievements
 
 Open **Achievements** on the game picker to see daily goals and a lifetime badge for each game. Daily goals refresh at local midnight. Bonuses are awarded automatically when a correct answer reaches a goal, along with the usual star and coin. Per-game tracking begins with this update because earlier saves did not record complete per-game answer totals.
+
+## Treasure Chests
+
+Every five correct answers across games earn a chest. Open it on the Treasure Chests tab to find one of six equally likely gemstones. Repeat finds add to that gem’s count. Chests include the correct answers already recorded by lifetime achievements. Gemstones are saved separately from games and purchases.

@@ -229,7 +229,7 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 
 .hero-copy {
   padding: 2.75rem 3.9rem 3.25rem;
-  max-width: 35rem;
+  max-width: 100%;
 }
 
 .hero h1 { font-size: clamp(3.3rem, 7.3vw, 6rem); line-height: .94; }
@@ -982,7 +982,7 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 
 .coin-link { min-height: 44px; text-decoration: none; }
 .coin-icon { width: 1.2rem; height: 1.2rem; border: 2px solid #985c16; border-radius: 50%; background: #f9c450; box-shadow: inset 0 0 0 2px #ffdf8c; }
-.hero-copy > .button { margin-top: 1rem; }
+.hero-copy .reward-links { margin-top: 1rem; }
 .shop-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0; }
 .shop-controls [aria-pressed="true"] { background: #daeacb; border-color: #47724e; }
 #shop-message:not(:empty) { margin: 1rem 0; font-weight: 800; }
@@ -1023,3 +1023,39 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 .achievement-card progress { width: 100%; accent-color: #3d794a; margin-top: auto; }
 .achievement-card.earned { background: #f1f6df; border-color: #8aa75c; }
 #achievement-notice:not(:empty) { position: fixed; z-index: 5; inset: auto 1rem 1rem; max-width: 32rem; margin-inline: auto; padding: .8rem 1rem; border-radius: .8rem; background: #214e39; color: white; font-weight: 800; text-align: center; pointer-events: none; }
+
+.reward-links { display: flex; gap: .5rem; }
+#reward-nav { margin: 1rem 0; }
+@media (max-width: 37rem) {
+  .hero-copy { width: 100%; padding-inline: .5rem; }
+  .reward-links { gap: .25rem; }
+  .reward-links .button { flex: 1 1 0; min-width: 0; padding-inline: .15rem; font-size: clamp(.75rem, 3.5vw, .95rem); }
+}
+#reward-nav [aria-current="page"] { background: #deedd3; border-color: #47724e; }
+.chest-panel { display: flex; align-items: center; gap: clamp(.65rem, 3vw, 2rem); padding: 1rem; margin: 1rem 0; border: 1px solid #e7d3a5; border-radius: 1.3rem; background: #fff5db; }
+#chest-picture { width: clamp(5rem, 18vw, 10rem); height: auto; aspect-ratio: 1; object-fit: contain; }
+#chest-progress { margin: .3rem 0 .75rem; }
+#open-chest:disabled { background: #e8e4d5; color: #5a594f; box-shadow: none; }
+#gem-reveal:not(:empty) { margin: .75rem 0; font-weight: 800; }
+#gem-collection { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); list-style: none; padding: 0; gap: .75rem; margin-top: .75rem; }
+#gem-collection li { background: #fffdf6; border: 1px solid #dfdccb; border-radius: 1rem; padding: .75rem; text-align: center; }
+#gem-collection img { object-fit: contain; max-width: 100%; }
+
+#gem-collection img { margin-inline: auto; }
+#gem-spotlight {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+  background: radial-gradient(circle at center, #fff9eafa 2%, #f7e6bfe8 26%, #233e399c 75%);
+}
+#gem-prize { width: min(48vw, 36vh, 15rem); aspect-ratio: 1; object-fit: contain; }
+#gem-prize-name {
+  position: absolute; top: calc(50% + min(24vw, 18vh, 7.5rem) + .6rem);
+  padding: .45rem 1rem; border-radius: 1rem; background: #fffcf1; color: #254f39;
+  font: 800 clamp(1.25rem, 4vw, 2rem)/1.25 var(--display); text-align: center;
+}
+#gem-spotlight.depositing { background: transparent; }
+#gem-spotlight.depositing #gem-prize-name { visibility: hidden; }
+#gem-collection .gem-arrived { border-color: #bd8b32; background: #fff1c7; }
+@media (prefers-reduced-motion: no-preference) {
+  .gem-arrived img { animation: gem-arrival .48s ease-out; }
+  @keyframes gem-arrival { 45% { transform: scale(1.14); } }
+}

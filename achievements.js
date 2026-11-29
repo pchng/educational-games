@@ -55,10 +55,14 @@ function recordAchievementAnswer(game) {
   stats.daily[game]++;
   stats.lifetime[game]++;
   const earned = unfinished.filter(goal => goal.count(stats) >= goal.target);
-  if (!earned.length) return 0;
+  const chestEarned = lifetimeAnswerCount() % answersPerChest === 0;
+  if (!earned.length && !chestEarned) return 0;
   const bonus = earned.reduce((sum, goal) => sum + goal.bonus, 0);
   const notice = byId("achievement-notice");
-  notice.textContent = earned.map(goal => goal.title).join(" and ") + " earned! Bonus: " + bonus + " stars and " + bonus + " coins.";
+  const messages = [];
+  if (earned.length) messages.push(earned.map(goal => goal.title).join(" and ") + " earned! Bonus: " + bonus + " stars and " + bonus + " coins.");
+  if (chestEarned) messages.push("You earned a treasure chest!");
+  notice.textContent = messages.join(" ");
   clearTimeout(awardNoticeTimer);
   awardNoticeTimer = setTimeout(() => { notice.textContent = ""; }, 8000);
   return bonus;

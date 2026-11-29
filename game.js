@@ -2,7 +2,7 @@
 
 const storageKey = "wonder-patch.v1";
 const byId = (id) => document.getElementById(id);
-const screens = ["games", "achievements", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
+const screens = ["games", "treasure", "achievements", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
 const levelButtons = [...document.querySelectorAll("[data-level]")];
 const progressDots = [...byId("round-dots").children];
 const equation = byId("equation");
@@ -148,6 +148,8 @@ function openPractice(levelKey, step = "") {
 
 function updateBalances() {
   byId("coin-count").textContent = progress.coins;
+  const chests = availableChests();
+  byId("home-chest-count").textContent = chests ? " (" + chests + ")" : "";
   const coinUnit = progress.coins === 1 ? "coin" : "coins";
   byId("coin-unit").textContent = coinUnit;
   byId("coin-link").setAttribute("aria-label", "Collectibles shop, " + progress.coins + " " + coinUnit);
@@ -200,6 +202,17 @@ function renderRoute(focusHeading) {
   readAloud.stop();
   updateBalances();
 
+  const rewardNav = byId("reward-nav");
+  rewardNav.hidden = !["collectibles", "achievements", "treasure"].includes(game);
+  for (const link of rewardNav.querySelectorAll("a")) {
+    if (link.hash === "#" + game) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (game === "treasure") {
+    renderTreasure();
+    showScreen("treasure", focusHeading);
+    return;
+  }
   if (game === "achievements") {
     renderAchievements();
     showScreen("achievements", focusHeading);
@@ -725,6 +738,7 @@ window.addEventListener("storage", event => {
   refreshAchievementsIfVisible();
   updateBalances();
   if (!byId("collectibles-screen").hidden) renderShop();
+  if (!byId("treasure-screen").hidden) renderTreasure();
 });
 
 window.addEventListener("hashchange", () => renderRoute(true));
