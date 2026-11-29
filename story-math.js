@@ -34,7 +34,7 @@ function makeCounterGroup(count, item, picture) {
   return group;
 }
 
-function createStoryMath(byId, reader, sound, awardStar) {
+function createStoryMath(byId, reader, sound, awardAnswer) {
   const form = byId("math-form");
   const { first, second, result, sign } = form.elements;
   const fields = [first, second, result];
@@ -150,13 +150,13 @@ function createStoryMath(byId, reader, sound, awardStar) {
       return;
     }
     solved = true;
-    awardStar();
-    message("You earned a star!");
+    awardAnswer();
+    message("You earned a star and a coin!");
     sound("correct");
     for (const field of [...fields, ...sign]) field.disabled = true;
     byId("math-check").hidden = byId("math-hint").hidden = pad.hidden = tray.hidden = true;
     progressDots(index + 1);
-    next.textContent = index === 2 ? "See your stars" : storyMode ? "Next story" : "Next question";
+    next.textContent = index === 2 ? "See your rewards" : storyMode ? "Next story" : "Next question";
     next.hidden = false;
     next.focus();
   });
@@ -165,7 +165,7 @@ function createStoryMath(byId, reader, sound, awardStar) {
     if (index < stories.length) question();
     else {
       message("");
-      heading.textContent = "You earned 3 stars!";
+      heading.textContent = "You earned 3 stars and 3 coins!";
       byId("math-count").textContent = "Round complete";
       byId("math-picture").textContent = "🌟";
       form.hidden = read.hidden = true;

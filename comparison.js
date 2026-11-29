@@ -50,9 +50,9 @@ function createComparisonGame() {
     byId("compare-play").hidden = done;
     byId("compare-count").textContent = done ? "Round complete" : "Question " + (index + 1) + " of 3";
     next.hidden = !done;
-    next.textContent = done ? "Play again" : index === 2 ? "See your stars" : "Next question";
+    next.textContent = done ? "Play again" : index === 2 ? "See your rewards" : "Next question";
     audio.textContent = "";
-    feedback.textContent = done ? "You earned 3 stars!" : "";
+    feedback.textContent = done ? "You earned 3 stars and 3 coins!" : "";
     if (done) return;
     const {left, right} = problems[index];
     byId("compare-left").textContent = expression(left);
@@ -78,9 +78,9 @@ function createComparisonGame() {
         return;
       }
       solved = true;
-      awardStar();
+      awardAnswer();
       byId("compare-middle").textContent = problems[index].sign;
-      feedback.textContent = "That’s right! You earned a star.";
+      feedback.textContent = "That’s right! You earned a star and a coin.";
       for (const choice of answers) choice.disabled = true;
       byId("compare-hint").hidden = true;
       next.hidden = false;

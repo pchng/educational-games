@@ -2,7 +2,7 @@
 
 const storageKey = "wonder-patch.v1";
 const byId = (id) => document.getElementById(id);
-const screens = ["games", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
+const screens = ["games", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
 const levelButtons = [...document.querySelectorAll("[data-level]")];
 const progressDots = [...byId("round-dots").children];
 const equation = byId("equation");
@@ -50,13 +50,17 @@ function currentRound() {
 }
 
 function loadProgress() {
-  const progress = { stars: 0, rounds: {}, soundEnabled: true };
+  const progress = { stars: 0, coins: 0, owned: [], rounds: {}, soundEnabled: true };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (!saved || typeof saved !== "object") return progress;
 
     if (Number.isSafeInteger(saved.stars) && saved.stars >= 0) {
       progress.stars = saved.stars;
+    }
+    progress.coins = Number.isSafeInteger(saved.coins) && saved.coins >= 0 ? saved.coins : progress.stars;
+    if (Array.isArray(saved.owned)) {
+      progress.owned = figures.filter(figure => saved.owned.includes(figure.id)).map(figure => figure.id);
     }
     progress.soundEnabled = saved.soundEnabled !== false;
 
@@ -72,6 +76,9 @@ function loadProgress() {
         const round = saved.rounds?.[roundKey];
         if (isValidRound(round, level)) progress.rounds[roundKey] = round;
       }
+    }
+    if (saved.coins === undefined) {
+      localStorage.setItem(storageKey, JSON.stringify({ ...saved, coins: progress.coins }));
     }
   } catch (error) {
     if (!(error instanceof SyntaxError)) showStorageUnavailable();
@@ -138,7 +145,11 @@ function openPractice(levelKey, step = "") {
   window.location.hash = "addition/" + key;
 }
 
-function updateStars() {
+function updateBalances() {
+  byId("coin-count").textContent = progress.coins;
+  const coinUnit = progress.coins === 1 ? "coin" : "coins";
+  byId("coin-unit").textContent = coinUnit;
+  byId("coin-link").setAttribute("aria-label", "Collectibles shop, " + progress.coins + " " + coinUnit);
   const count = progress.stars;
   const unit = count === 1 ? "star" : "stars";
   byId("star-count").textContent = count;
@@ -185,8 +196,14 @@ function renderRoute(focusHeading) {
   activeLevel = null;
   activeStep = "";
   readAloud.stop();
-  updateStars();
+  updateBalances();
 
+  if (game === "collectibles") {
+    byId("shop-message").textContent = "";
+    renderShop();
+    showScreen("collectibles", focusHeading);
+    return;
+  }
   if (game === "comparison") {
     comparison.open();
     showScreen("comparison", focusHeading);
@@ -216,7 +233,7 @@ function renderRoute(focusHeading) {
     if (finished) {
       const world = trailWorlds[round.world];
       byId("trail-emblem").textContent = world.emblem;
-      byId("trail-reward").textContent = "You earned the " + world.prize + " and 6 stars!";
+      byId("trail-reward").textContent = "You earned the " + world.prize + ", 6 stars and 6 coins!";
     } else {
       renderQuestion();
     }
@@ -261,7 +278,7 @@ function renderRoute(focusHeading) {
   activeLevel = subtracting ? subtractionKey : levelKey;
   const level = levels[levelKey];
   if (!subtracting && Object.hasOwn(level.steps, stepKey)) activeStep = stepKey;
-  if (!currentRound()) startRound(levelKey, activeStep);
+  if (!currentRound()) startRound(activeLevel, activeStep);
 
   const practice = level.steps[activeStep];
   for (const id of ["play-back", "result-back"]) {
@@ -272,7 +289,7 @@ function renderRoute(focusHeading) {
 
   const round = currentRound();
   if (round.index === round.problems.length) {
-    byId("result-message").textContent = "You earned " + round.problems.length + " stars on " + (practice?.name ?? level.name) + "!";
+    byId("result-message").textContent = "You earned " + round.problems.length + " stars and " + round.problems.length + " coins on " + (practice?.name ?? level.name) + "!";
     [...document.querySelectorAll(".result-stars span")].forEach((star, i) => { star.hidden = i >= round.problems.length; });
     showScreen("result", focusHeading);
     return;
@@ -416,15 +433,15 @@ function renderQuestion() {
   numberPad.disabled = round.solved;
   checkButton.hidden = round.solved;
   nextButton.hidden = !round.solved;
-  nextButton.textContent = questionNumber === round.problems.length ? "See your stars" : "Next question";
+  nextButton.textContent = questionNumber === round.problems.length ? "See your rewards" : "Next question";
   hintButton.hidden = round.solved;
   hintStep.replaceChildren();
   setHintOpen(false);
 
   if (round.solved) {
-    setFeedback("Nice work!", "You earned a star.");
+    setFeedback("Nice work!", "You earned a star and a coin.");
   } else {
-    setFeedback("You’ve got this!", "Each correct answer earns a star.");
+    setFeedback("You’ve got this!", "Each correct answer earns a star and a coin.");
   }
 }
 
@@ -526,12 +543,11 @@ function checkAnswer(event) {
     return;
   }
 
-  progress.stars++;
   if (activeLevel === "journey") {
     round.index++;
     delete round.draft;
     delete round.notes;
-    saveProgress();
+    awardAnswer();
     const finished = round.index === round.problems.length;
     renderRoute(finished);
     playFeedbackSound(finished ? "treasure" : "correct");
@@ -542,10 +558,9 @@ function checkAnswer(event) {
     return;
   }
   round.solved = true;
-  saveProgress();
-  updateStars();
+  awardAnswer();
   renderQuestion();
-  setFeedback("Nice work!", "You earned a star.", "celebrate");
+  setFeedback("Nice work!", "You earned a star and a coin.", "celebrate");
   playFeedbackSound("correct");
   nextButton.focus({ preventScroll: true });
 }
@@ -682,14 +697,25 @@ byId("play-again").addEventListener("click", () => {
   renderRoute(true);
 });
 
-function awardStar() {
+function awardAnswer() {
   progress.stars++;
+  progress.coins++;
   saveProgress();
-  updateStars();
+  updateBalances();
 }
 
-const storyMath = createStoryMath(byId, readAloud, playFeedbackSound, awardStar);
+const storyMath = createStoryMath(byId, readAloud, playFeedbackSound, awardAnswer);
 const comparison = createComparisonGame();
+
+window.addEventListener("storage", event => {
+  if (event.key !== storageKey || !event.newValue) return;
+  const latest = loadProgress();
+  progress.coins = latest.coins;
+  progress.stars = latest.stars;
+  progress.owned = latest.owned;
+  updateBalances();
+  if (!byId("collectibles-screen").hidden) renderShop();
+});
 
 window.addEventListener("hashchange", () => renderRoute(true));
 updateSoundToggle();

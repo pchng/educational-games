@@ -14,6 +14,7 @@
   <script src="./story-math.js" defer></script>
   <script src="./journey.js" defer></script>
   <script src="./comparison.js" defer></script>
+  <script src="./collectibles.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
@@ -28,6 +29,9 @@
           <span class="sound-icon" aria-hidden="true"></span>
           <span class="sound-label" id="sound-label" aria-hidden="true">Sound on</span>
         </button>
+        <a class="star-bank coin-link" id="coin-link" href="#collectibles" aria-label="Collectibles shop, 0 coins">
+          <span class="coin-icon" aria-hidden="true"></span><span id="coin-count">0</span><span class="coin-unit" id="coin-unit">coins</span>
+        </a>
         <div class="star-bank">
           <span class="star" aria-hidden="true">★</span>
           <span id="star-count">0</span>
@@ -43,7 +47,8 @@
         <div class="hero-art" aria-hidden="true"></div>
         <div class="hero-copy">
           <h1 id="home-title" tabindex="-1">Play, learn,<br><em>grow.</em></h1>
-          <p>Practice a new skill and earn stars as you go.</p>
+          <p>Earn stars and coins as you play.</p>
+          <a class="button button-primary" href="#collectibles">Collectibles shop</a>
         </div>
       </div>
 
@@ -100,6 +105,20 @@
           </li>
         </ul>
       </section>
+    </section>
+
+    <section id="collectibles-screen" class="inner-screen" aria-labelledby="shop-heading" hidden>
+      <a class="text-link" href="#games">All games</a>
+      <div class="play-heading"><h1 id="shop-heading" tabindex="-1">Collectibles shop</h1></div>
+      <p>Earn a coin for each correct answer. Spend your coins to collect friends.</p>
+      <div class="shop-controls">
+        <button type="button" class="button button-outline" id="shop-all" aria-pressed="true">All figures</button>
+        <button type="button" class="button button-outline" id="shop-owned" aria-pressed="false">My collection</button>
+        <strong id="shop-balance"></strong>
+      </div>
+      <p id="shop-message" role="status"></p>
+      <p id="shop-empty" hidden>Your friends will appear here when you buy your first figure.</p>
+      <ul class="figure-grid" id="figure-grid"></ul>
     </section>
 
     <section id="comparison-screen" class="inner-screen" aria-labelledby="compare-heading" hidden>
@@ -357,7 +376,7 @@
           <div class="confetti" aria-hidden="true"><span>★</span><span>✦</span><span>★</span><span>✦</span><span>★</span></div>
           <div class="cheer-message" role="status" aria-atomic="true">
             <strong id="feedback-title">You’ve got this!</strong>
-            <span id="feedback-text">Each correct answer earns a star.</span>
+            <span id="feedback-text">Each correct answer earns a star and a coin.</span>
           </div>
         </aside>
       </div>

@@ -21,6 +21,10 @@ Choose **Practice steps** under a difficulty to focus on a skill, such as making
 
 The browser saves the sound setting, stars, in-progress rounds, and current work for each practice step. Progress is specific to the browser and site address.
 
+## Coins and collectibles
+
+Each correct answer earns one star and one coin. On the first visit after this update, an existing player's coin balance starts at their saved star count. The Collectibles shop has 20 illustrated friends priced from 10 to 100 coins. Purchases spend coins and appear in My collection. The balance and collection are saved in the same browser as the player's stars.
+
 ## Play locally
 
 Open `index.html` in a browser, or run this from the repository root and visit `http://localhost:8000`.
