@@ -62,9 +62,26 @@ function recordAchievementAnswer(game) {
   const messages = [];
   if (earned.length) messages.push(earned.map(goal => goal.title).join(" and ") + " earned! Bonus: " + bonus + " stars and " + bonus + " coins.");
   if (chestEarned) messages.push("You earned a treasure chest!");
-  notice.textContent = messages.join(" ");
+  if (chestEarned) {
+    const link = document.createElement("a");
+    link.href = "#treasure";
+    link.append(messages.join(" ") + " ");
+    const action = document.createElement("u");
+    action.textContent = "Go to Treasure Chests";
+    link.append(action);
+    notice.replaceChildren(link);
+  } else {
+    notice.textContent = messages.join(" ");
+  }
   clearTimeout(awardNoticeTimer);
-  awardNoticeTimer = setTimeout(() => { notice.textContent = ""; }, 8000);
+  awardNoticeTimer = setTimeout(() => {
+    const link = notice.querySelector("a");
+    if (link && document.activeElement === link) {
+      link.addEventListener("blur", () => link.remove(), { once: true });
+    } else {
+      notice.replaceChildren();
+    }
+  }, 8000);
   return bonus;
 }
 
@@ -110,3 +127,10 @@ function refreshAchievementsIfVisible() {
 }
 
 document.addEventListener("visibilitychange", refreshAchievementsIfVisible);
+
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#treasure" && byId("achievement-notice").querySelector("a")) {
+    clearTimeout(awardNoticeTimer);
+    byId("achievement-notice").replaceChildren();
+  }
+});
