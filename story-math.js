@@ -150,7 +150,7 @@ function createStoryMath(byId, reader, sound, awardAnswer) {
       return;
     }
     solved = true;
-    awardAnswer();
+    awardAnswer(game);
     message("You earned a star and a coin!");
     sound("correct");
     for (const field of [...fields, ...sign]) field.disabled = true;

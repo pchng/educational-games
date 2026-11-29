@@ -36,3 +36,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 Browsers vary in how they handle local storage on `file:` URLs. The local server gives the game a consistent address for testing saved progress.
 
 All code, illustrations, and fonts are served with the site. The app uses no accounts, analytics, API keys, or external services.
+
+## Achievements
+
+Open **Achievements** on the game picker to see daily goals and a lifetime badge for each game. Daily goals refresh at local midnight. Bonuses are awarded automatically when a correct answer reaches a goal, along with the usual star and coin. Per-game tracking begins with this update because earlier saves did not record complete per-game answer totals.

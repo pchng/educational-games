@@ -2,7 +2,7 @@
 
 const storageKey = "wonder-patch.v1";
 const byId = (id) => document.getElementById(id);
-const screens = ["games", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
+const screens = ["games", "achievements", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
 const levelButtons = [...document.querySelectorAll("[data-level]")];
 const progressDots = [...byId("round-dots").children];
 const equation = byId("equation");
@@ -50,7 +50,7 @@ function currentRound() {
 }
 
 function loadProgress() {
-  const progress = { stars: 0, coins: 0, owned: [], rounds: {}, soundEnabled: true };
+  const progress = { stars: 0, coins: 0, owned: [], rounds: {}, soundEnabled: true, achievements: readAchievements() };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (!saved || typeof saved !== "object") return progress;
@@ -62,6 +62,7 @@ function loadProgress() {
     if (Array.isArray(saved.owned)) {
       progress.owned = figures.filter(figure => saved.owned.includes(figure.id)).map(figure => figure.id);
     }
+    progress.achievements = readAchievements(saved.achievements);
     progress.soundEnabled = saved.soundEnabled !== false;
 
     if (validJourney(saved.rounds?.journey)) progress.rounds.journey = saved.rounds.journey;
@@ -199,6 +200,11 @@ function renderRoute(focusHeading) {
   readAloud.stop();
   updateBalances();
 
+  if (game === "achievements") {
+    renderAchievements();
+    showScreen("achievements", focusHeading);
+    return;
+  }
   if (game === "collectibles") {
     byId("shop-message").textContent = "";
     renderShop();
@@ -548,7 +554,7 @@ function checkAnswer(event) {
     round.index++;
     delete round.draft;
     delete round.notes;
-    awardAnswer();
+    awardAnswer("journey");
     const finished = round.index === round.problems.length;
     renderRoute(finished);
     playFeedbackSound(finished ? "treasure" : "correct");
@@ -559,7 +565,7 @@ function checkAnswer(event) {
     return;
   }
   round.solved = true;
-  awardAnswer();
+  awardAnswer(activeLevel === subtractionKey ? "subtraction" : "addition");
   renderQuestion();
   setFeedback("Nice work!", "You earned a star and a coin.", "celebrate");
   playFeedbackSound("correct");
@@ -698,9 +704,10 @@ byId("play-again").addEventListener("click", () => {
   renderRoute(true);
 });
 
-function awardAnswer() {
-  progress.stars++;
-  progress.coins++;
+function awardAnswer(game) {
+  const reward = 1 + recordAchievementAnswer(game);
+  progress.stars += reward;
+  progress.coins += reward;
   saveProgress();
   updateBalances();
 }
@@ -714,6 +721,8 @@ window.addEventListener("storage", event => {
   progress.coins = latest.coins;
   progress.stars = latest.stars;
   progress.owned = latest.owned;
+  progress.achievements = latest.achievements;
+  refreshAchievementsIfVisible();
   updateBalances();
   if (!byId("collectibles-screen").hidden) renderShop();
 });

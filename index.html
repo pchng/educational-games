@@ -16,6 +16,7 @@
   <script src="./comparison.js" defer></script>
   <script src="./collectibles.js" defer></script>
   <script src="./garden.js" defer></script>
+  <script src="./achievements.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
@@ -50,6 +51,7 @@
           <h1 id="home-title" tabindex="-1">Play, learn,<br><em>grow.</em></h1>
           <p>Earn stars and coins as you play.</p>
           <a class="button button-primary" href="#collectibles">Collectibles shop</a>
+          <a class="button button-outline" href="#achievements">Achievements</a>
         </div>
       </div>
 
@@ -106,6 +108,17 @@
           </li>
         </ul>
       </section>
+    </section>
+
+    <section id="achievements-screen" class="inner-screen" aria-labelledby="achievement-heading" hidden>
+      <a class="text-link" href="#games">All games</a>
+      <div class="play-heading"><h1 id="achievement-heading" tabindex="-1">Achievements</h1></div>
+      <h2>Daily achievements</h2>
+      <p>Try these each day. Your bonus goes straight into your stars and coins.</p>
+      <ul id="achievement-daily" class="achievement-grid"></ul>
+      <h2>Lifetime achievements</h2>
+      <p>Every correct answer brings you closer. Take as many days as you like.</p>
+      <ul id="achievement-lifetime" class="achievement-grid"></ul>
     </section>
 
     <section id="collectibles-screen" class="inner-screen" aria-labelledby="shop-heading" hidden>
@@ -421,6 +434,7 @@
     <noscript><p>Turn on JavaScript to play Addition Adventure.</p></noscript>
   </main>
 
+  <p id="achievement-notice" role="status" aria-atomic="true"></p>
   <footer class="wrap site-footer">
     <span id="save-message">Progress is saved in this browser.</span>
     <p class="site-disclaimer">

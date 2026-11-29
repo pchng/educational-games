@@ -78,7 +78,7 @@ function createComparisonGame() {
         return;
       }
       solved = true;
-      awardAnswer();
+      awardAnswer("comparison");
       byId("compare-middle").textContent = problems[index].sign;
       feedback.textContent = "That’s right! You earned a star and a coin.";
       for (const choice of answers) choice.disabled = true;
