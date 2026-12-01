@@ -23,7 +23,7 @@ The browser saves the sound setting, stars, in-progress rounds, and current work
 
 ## Coins and collectibles
 
-Each correct answer earns one star and one coin. On the first visit after this update, an existing player's coin balance starts at their saved star count. The Collectibles shop has 20 illustrated friends priced from 10 to 100 coins. Purchases spend coins and appear in My collection. Open a collected figure to see its portrait and story. In My collection, choose a friend and tap a garden patch, or drag a placed friend to another patch. Returning a friend to the shelf keeps it in the collection. The garden layout is saved separately in the same browser as the existing balance, collection, and game progress.
+Each correct answer earns one star and one coin. On the first visit after this update, an existing player's coin balance starts at their saved star count. The Collectibles shop has 20 Season 1 friends priced from 10 to 100 coins and 20 Season 2 axolotls, cats, dogs, and dumplings priced from 100 to 500 coins. Purchases spend coins and appear in My collection. Open a collected figure to see its portrait and story. In My collection, choose a friend and tap a garden patch, or drag a placed friend to another patch. Returning a friend to the shelf keeps it in the collection. The garden layout is saved separately in the same browser as the existing balance, collection, and game progress.
 
 ## Play locally
 
