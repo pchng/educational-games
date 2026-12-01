@@ -21,6 +21,14 @@ Choose **Practice steps** under a difficulty to focus on a skill, such as making
 
 The browser saves the sound setting, stars, in-progress rounds, and current work for each practice step. Progress is specific to the browser and site address.
 
+## Back up or restore
+
+Open **Back up or restore game progress** in the footer. **Download backup file** saves a portable JSON snapshot. **Create backup link** encodes the same data in the URL fragment and shows the link length. Keep the file if a message truncates long links, or if you play from a local file address that another device cannot open.
+
+On the destination device, open the link or select the JSON file in the backup screen. Review both progress summaries, then choose **Replace this browser’s save** to confirm. Exporting, previewing, or cancelling leaves the saved game intact. After a restore, **Preview pre-restore save** lets you recover the previous local profile.
+
+Backups include saved rounds and drafts, settings, stars, coins, collectibles, garden layout, achievements, and gemstones. Unopened chests are calculated from the restored answers and gems. Keep a fresh snapshot after further play. Anyone with a backup can read and restore its contents.
+
 ## Coins and collectibles
 
 Each correct answer earns one star and one coin. On the first visit after this update, an existing player's coin balance starts at their saved star count. The Collectibles shop has 20 Season 1 friends priced from 10 to 100 coins and 20 Season 2 axolotls, cats, dogs, and dumplings priced from 75 to 250 coins. Purchases spend coins and appear in My collection. Open a collected figure to see its portrait and story. In My collection, choose a friend and tap a garden patch, or drag a placed friend to another patch. Returning a friend to the shelf keeps it in the collection. The garden layout is saved separately in the same browser as the existing balance, collection, and game progress.

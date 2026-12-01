@@ -1065,3 +1065,9 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 }
 
 #figure-grid > section { margin-top: 1.5rem; }
+
+.backup-panels { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1rem; align-items: start; }
+.backup-panels label, .backup-panels small { display: block; margin-top: .75rem; }
+.backup-panels textarea { display: block; width: 100%; padding: .5rem; resize: vertical; }
+.backup-panels input { max-width: 100%; }
+.backup-panels .button, #backup-preview { margin-top: .75rem; }

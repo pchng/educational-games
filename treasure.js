@@ -1,7 +1,6 @@
 "use strict";
 
 const answersPerChest = 5;
-const gemstoneKey = "wonder-patch.gemstones.v1";
 const gemstones = ["Diamond", "Ruby", "Emerald", "Sapphire", "Amethyst", "Citrine"];
 let gemCounts = readGemstones({});
 let openingChest = false;

@@ -8,6 +8,7 @@
   <title>Wonder Patch</title>
   <link rel="icon" href="./assets/fox.webp" type="image/webp">
   <link rel="stylesheet" href="./styles.css">
+  <script src="./backup.js" defer></script>
   <script src="./addition.js" defer></script>
   <script src="./addition-guide.js" defer></script>
   <script src="./read-aloud.js" defer></script>
@@ -45,6 +46,36 @@
   </header>
 
   <main class="wrap" id="main">
+    <section id="backup-screen" class="inner-screen" aria-labelledby="backup-title" hidden>
+      <a class="text-link" href="#games">All games</a>
+      <div class="play-heading"><h1 id="backup-title" tabindex="-1">Back up or restore</h1></div>
+      <div class="backup-panels">
+        <section class="problem-card"><h2>Save a copy</h2>
+          <p>Keep a snapshot of your games, rewards, and collection. Anyone with the link or file can restore their own copy.</p>
+          <button class="button button-primary" id="download-save">Download backup file</button>
+          <button class="button button-outline" id="make-save-link">Create backup link</button>
+          <div id="backup-link-panel" hidden><label for="backup-output">Your backup link</label>
+            <textarea id="backup-output" rows="3" readonly></textarea><small id="backup-length"></small>
+            <button class="button button-outline" id="copy-backup">Copy link</button>
+          </div>
+          <p id="export-status" role="status"></p>
+        </section>
+        <section class="problem-card"><h2>Restore a copy</h2>
+          <label for="backup-input">Paste a backup link</label><textarea id="backup-input" rows="2"></textarea>
+          <button class="button button-outline" id="preview-link">Preview link</button>
+          <label for="backup-file">Or choose a backup file</label><input type="file" id="backup-file" accept=".json,application/json">
+          <button class="button button-outline" id="previous-backup" hidden>Preview pre-restore save</button>
+          <div id="backup-preview" hidden><h3 tabindex="-1" id="backup-preview-heading">Restore preview</h3>
+            <p id="backup-summary"></p><p id="local-summary"></p>
+            <p>Restoring replaces progress on this browser. A copy of the current save will be available here afterward.</p>
+            <button class="button button-primary" id="apply-backup">Replace this browser’s save</button>
+            <button class="button button-outline" id="cancel-backup">Cancel</button>
+          </div>
+          <p id="restore-status" role="status"></p>
+        </section>
+      </div>
+    </section>
+
     <section id="games-screen" aria-labelledby="home-title">
       <div class="hero">
         <div class="hero-art" aria-hidden="true"></div>
@@ -468,6 +499,7 @@
 
   <p id="achievement-notice" role="status" aria-atomic="true"></p>
   <footer class="wrap site-footer">
+    <a class="text-link" href="#backup">Back up or restore game progress</a>
     <span id="save-message">Progress is saved in this browser.</span>
     <p class="site-disclaimer">
       <strong>For personal, noncommercial educational use only.</strong>

@@ -1,8 +1,7 @@
 "use strict";
 
-const storageKey = "wonder-patch.v1";
 const byId = (id) => document.getElementById(id);
-const screens = ["games", "treasure", "achievements", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
+const screens = ["games", "backup", "treasure", "achievements", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
 const levelButtons = [...document.querySelectorAll("[data-level]")];
 const progressDots = [...byId("round-dots").children];
 const equation = byId("equation");
@@ -78,7 +77,7 @@ function loadProgress() {
         if (isValidRound(round, level)) progress.rounds[roundKey] = round;
       }
     }
-    if (saved.coins === undefined) {
+    if (saved.coins === undefined && !/^#(?:backup|restore)(?:\/|$)/.test(location.hash)) {
       localStorage.setItem(storageKey, JSON.stringify({ ...saved, coins: progress.coins }));
     }
   } catch (error) {
@@ -207,6 +206,11 @@ function renderRoute(focusHeading) {
   for (const link of rewardNav.querySelectorAll("a")) {
     if (link.hash === "#" + game) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
+  }
+  if (game === "backup" || game === "restore") {
+    showScreen("backup", focusHeading);
+    openBackupPage(game === "restore" ? location.hash : "", game === "backup" && levelKey === "restored");
+    return;
   }
   if (game === "treasure") {
     renderTreasure();

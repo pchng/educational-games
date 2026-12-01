@@ -1,7 +1,6 @@
 "use strict";
 
 // Keep the display arrangement independent of the existing games, currency and inventory save.
-const gardenKey = "wonder-patch.garden.v1";
 const gardenSize = 24;
 let placements = loadGarden();
 let gardenFriend = "";
