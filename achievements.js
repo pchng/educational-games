@@ -7,6 +7,7 @@ const gameBadges = [
   ["journey", "Wonder Trail", "Trail Guide", "journey"],
   ["array", "Array Garden", "Flower Grower", "array"],
   ["workshop", "Build-a-Number Workshop", "Bundle Builder", "workshop"],
+  // Retain this retired game ID for saved counts, chest totals, and backups.
   ["hops", "Mystery Number Hops", "Pond Hopper", "hops"],
   ["comparison", "Compare It!", "Balance Keeper", "comparison"],
 ];
@@ -38,7 +39,7 @@ const achievementGoals = [
   { title:"Garden Explorer", icon:"variety", group:"daily", description:"Answer correctly in 2 different games today.", target:2, bonus:2,
     count: stats => Object.values(stats.daily).filter(n => n > 0).length },
   ...gameBadges.map(([game, name, title, icon]) => ({
-    title, icon, group:"lifetime", description:"Answer 100 questions correctly in " + name + ".",
+    title, icon, retired:game === "hops", group:"lifetime", description:"Answer 100 questions correctly in " + name + ".",
     target:100, bonus:15, count: stats => stats.lifetime[game],
   })),
 ];
@@ -92,20 +93,20 @@ let achievementDayTimer;
 function renderAchievements() {
   const stats = currentAchievements();
   for (const group of ["daily", "lifetime"]) {
-    const cards = achievementGoals.filter(goal => goal.group === group).map(goal => {
+    const cards = achievementGoals.filter(goal => goal.group === group && (!goal.retired || goal.count(stats) > 0)).map(goal => {
       const count = Math.min(goal.target, goal.count(stats));
       const earned = count === goal.target;
       const card = document.createElement("li");
       card.className = "achievement-card";
       card.classList.toggle("earned", earned);
       const art = document.createElement("img");
-      art.src = (Object.hasOwn(labGames, goal.icon) ? "./assets/math-lab/" : "./assets/achievements/") + goal.icon + ".webp";
+      art.src = (goal.retired || Object.hasOwn(labGames, goal.icon) ? "./assets/math-lab/" : "./assets/achievements/") + goal.icon + ".webp";
       art.alt = "";
       art.width = art.height = 88;
       const title = document.createElement("h3");
       title.textContent = goal.title;
       const description = document.createElement("p");
-      description.textContent = goal.description;
+      description.textContent = goal.retired ? "Your progress in Mystery Number Hops before the game was retired." : goal.description;
       const meter = document.createElement("progress");
       meter.max = goal.target;
       meter.value = count;

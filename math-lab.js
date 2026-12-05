@@ -157,68 +157,9 @@ function workshopChallenge(stage, previous) {
   };
 }
 
-function hopChallenge(stage) {
-  const ten=stage===0?10:randomInt(1,2)*10;
-  const low=ten-randomInt(2,6), high=ten+randomInt(2,6);
-  const start=stage===0?low:high, end=stage===0?high:low;
-  const distance=high-low;
-  const origin=stage===2?end:start;
-  const destination=stage===2?start:end;
-  let position=origin;
-  let visited=[origin];
-  const prompt=[
-    "Frog is on " + start + ". How far forward is " + end + "?",
-    "Frog starts on " + start + " and hops back " + distance + ". Where does Frog land?",
-    "Frog hopped back " + distance + " and landed on " + end + ". Where did Frog start?"
-  ][stage];
-  return {
-    prompt:()=>prompt,
-    label:()=>["Spaces hopped","Landing number","Starting number"][stage],
-    hint:()=>stage===2 ? "Work backward from the ending. Undo the backward hop by moving forward." :
-      "Try a hop to " + ten + " first. Count spaces between numbers as you hop.",
-    check(n) {
-      if(position!==destination)return "Try the hops on the number line first. " + prompt;
-      return n===[distance,end,start][stage] ? "" : stage===0 ?
-        "Count the spaces Frog traveled, starting with zero at the first pad." : "Read the number under Frog.";
-    },
-    draw(board) {
-      const line=labElement("div",undefined,"pond-line");
-      line.setAttribute("aria-hidden","true");
-      const ticks=[];
-      for(let n=ten-10;n<=ten+10;n++){
-        const tick=labElement("div",undefined,"pond-tick");
-        if(n%5===0)tick.append(labElement("span",String(n)));
-        ticks.push(tick);
-        line.append(tick);
-      }
-      const frog=labElement("img");
-      frog.src="./assets/math-lab/hops.webp";frog.alt="";frog.className="pond-frog";
-      line.append(frog);
-      const log=labElement("p",undefined,"hop-log");log.setAttribute("role","status");
-      const actions=labElement("div",undefined,"lab-actions");
-      const steps=[-5,-2,-1,1,2,5];
-      const buttons=steps.map(step=>labButton((step>0?"+":"−")+Math.abs(step),()=>move(position+step),
-        "Hop "+Math.abs(step)+(step>0?" forward":" back")));
-      const bridge=labButton("Hop to "+ten,()=>move(ten));
-      function refresh(){
-        const offset=position-(ten-10);
-        frog.style.left=((offset+.5)/21*100)+"%";
-        ticks.forEach((tick,i)=>tick.classList.toggle("visited",visited.includes(ten-10+i)));
-        log.textContent="Frog’s path: "+visited.join(" → ");
-        buttons.forEach((btn,i)=>{btn.disabled=position+steps[i]<ten-10||position+steps[i]>ten+10;});
-        bridge.disabled=position===ten;
-      }
-      function move(n){position=n;visited.push(n);refresh();}
-      actions.append(...buttons,bridge,labButton("Start hops again",()=>{position=origin;visited=[origin];refresh();}));
-      board.append(line,log,actions);refresh();
-    }
-  };
-}
-
 const labGames = {
   array:{title:"Array Garden", make:arrayChallenge},
-  workshop:{title:"Build-a-Number Workshop", make:workshopChallenge},
-  hops:{title:"Mystery Number Hops", make:hopChallenge}
+  workshop:{title:"Build-a-Number Workshop", make:workshopChallenge}
 };
 let labGame, labStage, labTask, labSolved;
 function openLab(game) {
