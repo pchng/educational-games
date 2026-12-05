@@ -1071,3 +1071,45 @@ main { flex: 1; padding-block: 2.1rem 3rem; }
 .backup-panels textarea { display: block; width: 100%; padding: .5rem; resize: vertical; }
 .backup-panels input { max-width: 100%; }
 .backup-panels .button, #backup-preview { margin-top: .75rem; }
+
+.lab-art { display:grid; place-items:center; }
+.lab-art img { object-fit:contain; width:100%; height:100%; }
+.art-array { background:#ebefc9; }
+.art-workshop { background:#ffe6bc; }
+.art-hops { background:#cceee7; }
+.lab-card { max-width:58rem; }
+.lab-intro { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+.lab-intro img { width:clamp(3.5rem,12vw,6rem); height:auto; }
+#lab-count, #lab-feedback { font-weight:800; }
+#lab-board { margin-block:1rem; }
+.lab-actions, #lab-form { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.8rem; }
+.lab-tool { min-height:44px; padding:.45rem .8rem; border:2px solid #a5c5ae; border-radius:.7rem; color:var(--ink); background:#f5faf0; font:inherit; font-weight:800; cursor:pointer; }
+.lab-tool:disabled { opacity:.65; }
+#lab-answer { width:4.7rem; font-size:1.45rem; padding:.45rem; text-align:center; border:2px solid #6c9679; border-radius:.6rem; }
+#lab-label { font-weight:800; }
+.array-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.8rem; margin-top:.75rem; align-items:start; }
+.fact-table { width:100%; border-collapse:collapse; table-layout:fixed; text-align:center; font-variant-numeric:tabular-nums; }
+.fact-table td,.fact-table th { height:2rem; border:1px solid #b9c9a7; padding:0; }
+.fact-table th { background:#edf3d5; }
+.fact-table .lab-tool { width:100%; padding:0; min-height:2rem; border:0; border-radius:0; font-size:inherit; }
+.fact-table [aria-pressed="true"],.chosen-fact { background:#396d4e; color:white; font-weight:800; }
+.flower-bed { background:#edf3de; border-radius:1rem; padding:.65rem; }
+.flower-bed p { margin:.55rem 0; }
+.flower-row { display:flex; align-items:center; gap:2px; width:100%; min-height:27px; padding:2px; border:0; border-bottom:1px dashed #a5bd8a; background:transparent; cursor:pointer; }
+.flower-row.counted { background:#cce2ac; }
+.garden-flower { width:min(8%,26px); aspect-ratio:1; background:radial-gradient(circle at center,#ffe082 0 19%,transparent 21%),radial-gradient(circle at 50% 25%,#da4980 0 23%,transparent 25%),radial-gradient(circle at 75% 50%,#e45e90 0 23%,transparent 25%),radial-gradient(circle at 50% 75%,#d84477 0 23%,transparent 25%),radial-gradient(circle at 25% 50%,#ef83a8 0 23%,transparent 25%); }
+.stick-tray { padding:1rem; border-radius:1rem; background:#fff1d1; border:2px solid #d4ab74; }
+.wood-groups { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; min-height:3.6rem; margin-bottom:.5rem; }
+.wood-bundle { display:inline-flex; position:relative; padding:.15rem; border-radius:.4rem; background:#ecce91; }
+.wood-bundle::after { content:""; position:absolute; inset:42% 0; background:#419a9e; border-radius:2px; }
+.wood-bundle i,.single-stick { display:block; width:4px; height:3rem; border-radius:3px; border-right:1px solid #996620; background:linear-gradient(90deg,#eea846,#b27b33); }
+.single-stick { width:6px; }
+.pond-line { display:flex; position:relative; padding-top:4.5rem; padding-bottom:1.9rem; background:linear-gradient(#d8f3e9,#90d5cf); border-radius:1rem; }
+.pond-tick { flex:1; position:relative; height:3px; background:#3e7070; }
+.pond-tick::before { content:""; position:absolute; left:50%; top:-3px; height:9px; width:2px; background:#426a64; }
+.pond-tick span { position:absolute; top:.45rem; left:50%; transform:translateX(-50%); font-size:.85rem; font-weight:800; }
+.pond-tick.visited::after { content:""; position:absolute; left:50%; transform:translateX(-50%); top:-4px; width:10px; height:10px; border-radius:50%; background:#5d8c3f; }
+.pond-frog { position:absolute; width:clamp(1.8rem,7%,3.5rem); height:3.8rem; object-fit:contain; bottom:2.1rem; transform:translateX(-50%); }
+.hop-log { margin-top:.5rem; overflow-wrap:anywhere; }
+@media(prefers-reduced-motion:no-preference){.pond-frog { transition:left .3s ease; }}
+@media(max-width:42rem){.array-layout { grid-template-columns:minmax(0,1fr); } .fact-table { font-size:.83rem; } }

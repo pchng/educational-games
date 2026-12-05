@@ -52,3 +52,7 @@ Open **Achievements** on the game picker to see daily goals and a lifetime badge
 ## Treasure Chests
 
 Every five correct answers across games earn a chest. Open it on the Treasure Chests tab to find one of six equally likely gemstones. Repeat finds add to that gem’s count. Chests include the correct answers already recorded by lifetime achievements. Gemstones are saved separately from games and purchases.
+
+## Hands-on math
+
+**Array Garden** lets players choose factors on a 10×10 multiplication table, count equal rows of flowers, and turn the array. Correct products fill the table and travel with the player's backup. **Build-a-Number Workshop** asks players to build two-digit numbers, untie a ten, and regroup loose sticks. **Mystery Number Hops** uses a movable frog and a number line to explore missing distances, landing numbers, and starting numbers. Each game offers three-challenge rounds, hints, read-aloud, and the shared rewards.

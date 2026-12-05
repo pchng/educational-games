@@ -1,7 +1,7 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const screens = ["games", "backup", "treasure", "achievements", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
+const screens = ["games", "lab", "backup", "treasure", "achievements", "collectibles", "comparison", "story-math", "subtract-levels", "levels", "steps", "play", "result"].map((name) => byId(name + "-screen"));
 const levelButtons = [...document.querySelectorAll("[data-level]")];
 const progressDots = [...byId("round-dots").children];
 const equation = byId("equation");
@@ -62,6 +62,7 @@ function loadProgress() {
       progress.owned = figures.filter(figure => saved.owned.includes(figure.id)).map(figure => figure.id);
     }
     progress.achievements = readAchievements(saved.achievements);
+    if (validGardenFacts(saved.gardenFacts)) progress.gardenFacts = saved.gardenFacts;
     progress.soundEnabled = saved.soundEnabled !== false;
 
     if (validJourney(saved.rounds?.journey)) progress.rounds.journey = saved.rounds.journey;
@@ -226,6 +227,11 @@ function renderRoute(focusHeading) {
     byId("shop-message").textContent = "";
     renderShop();
     showScreen("collectibles", focusHeading);
+    return;
+  }
+  if (Object.hasOwn(labGames, game)) {
+    openLab(game);
+    showScreen("lab", focusHeading);
     return;
   }
   if (game === "comparison") {
@@ -740,6 +746,7 @@ window.addEventListener("storage", event => {
   progress.coins = latest.coins;
   progress.stars = latest.stars;
   progress.owned = latest.owned;
+  if (latest.gardenFacts) progress.gardenFacts = latest.gardenFacts;
   progress.achievements = latest.achievements;
   refreshAchievementsIfVisible();
   updateBalances();

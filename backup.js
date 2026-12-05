@@ -52,6 +52,7 @@ function validateBackup(data) {
   if (!backupRecord(player) || !backupCount(player.stars) || !backupCount(player.coins) ||
       typeof player.soundEnabled !== "boolean" || !Array.isArray(player.owned) ||
       !player.owned.every(id => known.has(id)) || new Set(player.owned).size !== player.owned.length ||
+      (player.gardenFacts !== undefined && !validGardenFacts(player.gardenFacts)) ||
       !backupRecord(player.rounds) || !Object.entries(player.rounds).every(([key,r]) => validBackupRound(key,r)) ||
       !validCounts(player.achievements?.daily) || !validCounts(player.achievements?.lifetime) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(player.achievements.day) ||

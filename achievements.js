@@ -5,6 +5,9 @@ const gameBadges = [
   ["story-math", "Story Math", "Story Solver", "story"],
   ["subtraction", "Subtraction Garden", "Apple Picker", "subtraction"],
   ["journey", "Wonder Trail", "Trail Guide", "journey"],
+  ["array", "Array Garden", "Flower Grower", "array"],
+  ["workshop", "Build-a-Number Workshop", "Bundle Builder", "workshop"],
+  ["hops", "Mystery Number Hops", "Pond Hopper", "hops"],
   ["comparison", "Compare It!", "Balance Keeper", "comparison"],
 ];
 
@@ -96,7 +99,7 @@ function renderAchievements() {
       card.className = "achievement-card";
       card.classList.toggle("earned", earned);
       const art = document.createElement("img");
-      art.src = "./assets/achievements/" + goal.icon + ".webp";
+      art.src = (Object.hasOwn(labGames, goal.icon) ? "./assets/math-lab/" : "./assets/achievements/") + goal.icon + ".webp";
       art.alt = "";
       art.width = art.height = 88;
       const title = document.createElement("h3");
